@@ -1,5 +1,10 @@
 package com.concorde.os.host.ui
 
+import android.app.Activity
+import com.concorde.os.host.AppLanguage
+import com.concorde.os.host.AppLanguageStore
+import com.concorde.os.host.loc
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -44,6 +49,7 @@ import androidx.compose.material.icons.rounded.DisplaySettings
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shuffle
@@ -72,6 +78,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -116,6 +123,8 @@ fun InstanceSettingsScreen(
 ) {
     val topPadding = if (hasFluidPill) 64.dp else 14.dp
     val isDark = OxygenTheme.colors.isDark
+    val context = LocalContext.current
+    val appLanguage = AppLanguageStore.get(context)
     val gpuEnabledByVm by viewModel.gpuEnabledByVm.collectAsStateWithLifecycle()
     val gpuPackaged by viewModel.gpuPackaged.collectAsStateWithLifecycle()
     val gpuHostSupported = remember { viewModel.isGpuHostSupported }
@@ -180,7 +189,7 @@ fun InstanceSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
-                        text = "Settings",
+                        text = loc("Settings", "设置"),
                         style = OxygenTheme.typography.headlineLarge,
                         color = OxygenTheme.colors.textPrimary,
                         maxLines = 1,
@@ -188,15 +197,57 @@ fun InstanceSettingsScreen(
                     )
                     Text(
                         text = if (selectedVm != null) {
-                            "Configuring ${selectedVm.name} • OxygenOS 16 Parity"
+                            loc("Configuring ${selectedVm.name} • OxygenOS 16 Parity", "正在配置 ${selectedVm.name} • OxygenOS 16 同款")
                         } else {
-                            "Global Host Preferences & Diagnostics"
+                            loc("Global Host Preferences & Diagnostics", "全局主机偏好与诊断")
                         },
                         style = OxygenTheme.typography.labelMedium,
                         color = OxygenTheme.colors.textSecondary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                }
+            }
+
+            // App language (global host setting; applies to the whole interface)
+            item {
+                OxygenGroupedCard(
+                    sectionTitle = loc("App Language", "应用语言"),
+                    modifier = Modifier.oxygenEntranceReveal(index = 1, replayKey = "settings_language"),
+                ) {
+                    OxygenSettingRow(
+                        title = loc("App Language", "应用语言"),
+                        subtitle = loc("Choose the language used by the app interface", "选择应用界面使用的语言"),
+                        icon = Icons.Rounded.Language,
+                        iconBadgeColor = OxygenTheme.colors.oxygenBlue,
+                        showChevron = false,
+                    )
+                    FlowRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AppLanguage.entries.forEach { option ->
+                            val optionLabel = when (option) {
+                                AppLanguage.System -> loc("Follow system", "跟随系统")
+                                AppLanguage.Chinese -> "简体中文"
+                                AppLanguage.English -> "English"
+                            }
+                            SelectablePill(
+                                label = optionLabel,
+                                selected = appLanguage == option,
+                                accent = OxygenTheme.colors.oxygenBlue,
+                                onClick = {
+                                    if (appLanguage != option) {
+                                        AppLanguageStore.set(context, option)
+                                        (context as? Activity)?.recreate()
+                                    }
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -249,7 +300,7 @@ fun InstanceSettingsScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Text(
-                                text = "Restart ${selectedVm?.name ?: "the VM"} to apply updated display, RAM, or Trinity settings.",
+                                text = loc("Restart ${selectedVm?.name ?: "the VM"} to apply updated display, RAM, or Trinity settings.", "重启 ${selectedVm?.name ?: "虚拟机"} 以应用显示、内存或 Trinity 设置。"),
                                 style = OxygenTheme.typography.bodySmall,
                                 color = semanticAmber,
                                 modifier = Modifier.weight(1f),
@@ -262,12 +313,12 @@ fun InstanceSettingsScreen(
             // Appearance & Flux Themes 2.0 (global host controls)
             item {
                 OxygenGroupedCard(
-                    sectionTitle = "Appearance & Flux Themes 2.0",
+                    sectionTitle = loc("Appearance & Flux Themes 2.0", "外观与 Flux 主题 2.0"),
                     modifier = Modifier.oxygenEntranceReveal(index = 2, replayKey = "settings_appearance"),
                 ) {
                     OxygenSettingRow(
-                        title = "OLED Pure Dark Mode",
-                        subtitle = if (uiState.darkTheme) "Pure #000000 OLED canvas" else "Ceramic Light #F7F7F9 canvas",
+                        title = loc("OLED Pure Dark Mode", "OLED 纯黑模式"),
+                        subtitle = if (uiState.darkTheme) loc("Pure #000000 OLED canvas", "纯 #000000 OLED 画布") else loc("Ceramic Light #F7F7F9 canvas", "陶瓷浅色 #F7F7F9 画布"),
                         icon = Icons.Rounded.DarkMode,
                         iconBadgeColor = OxygenTheme.colors.oxygenBlue,
                         checked = uiState.darkTheme,
@@ -275,11 +326,11 @@ fun InstanceSettingsScreen(
                     )
                     OxygenHairlineDivider(startIndent = 50.dp)
                     OxygenSettingRow(
-                        title = "Flux Serif Clock Font",
+                        title = loc("Flux Serif Clock Font", "Flux 衬线时钟字体"),
                         subtitle = if (uiState.fluxClockFont == FluxClockFontStyle.FLUX_SERIF) {
-                            "Editorial Serif active on hero clocks"
+                            loc("Editorial Serif active on hero clocks", "主时钟使用 Editorial 衬线字体")
                         } else {
-                            "Geometric One Sans active on hero clocks"
+                            loc("Geometric One Sans active on hero clocks", "主时钟使用几何 One Sans 字体")
                         },
                         icon = Icons.Rounded.FontDownload,
                         iconBadgeColor = OxygenTheme.colors.signatureRed,
@@ -301,12 +352,12 @@ fun InstanceSettingsScreen(
                 // 1. Display & Refresh Rate
                 item {
                     OxygenGroupedCard(
-                        sectionTitle = "Display & Refresh Rate",
+                        sectionTitle = loc("Display & Refresh Rate", "显示与刷新率"),
                         modifier = Modifier.oxygenEntranceReveal(index = 3, replayKey = "settings_display"),
                     ) {
                         OxygenSettingRow(
-                            title = "Virtual Display Resolution",
-                            subtitle = "Applied to SurfaceView compositor",
+                            title = loc("Virtual Display Resolution", "虚拟显示分辨率"),
+                            subtitle = loc("Applied to SurfaceView compositor", "应用于 SurfaceView 合成器"),
                             icon = Icons.Rounded.DisplaySettings,
                             iconBadgeColor = OxygenTheme.colors.oxygenBlue,
                             trailingValue = "${selectedVm.resolutionWidth}×${selectedVm.resolutionHeight}",
@@ -334,9 +385,9 @@ fun InstanceSettingsScreen(
                                             dpi = selectedVm.dpi,
                                             fpsCap = selectedVm.fpsCap,
                                             message = if (vmLive) {
-                                                "Resolution saved (${preset.label}) — restart VM to apply"
+                                                loc("Resolution saved (${preset.label}) — restart VM to apply", "已保存分辨率（${preset.label}）— 重启虚拟机后生效")
                                             } else {
-                                                "Resolution set to ${preset.label}"
+                                                loc("Resolution set to ${preset.label}", "分辨率已设为 ${preset.label}")
                                             },
                                         )
                                         if (vmLive) pendingRestartHint = true
@@ -348,8 +399,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider()
 
                         OxygenSettingRow(
-                            title = "Density (DPI)",
-                            subtitle = "Controls UI scale inside guest Android",
+                            title = loc("Density (DPI)", "密度 (DPI)"),
+                            subtitle = loc("Controls UI scale inside guest Android", "控制客户机 Android 内的界面缩放"),
                             trailingValue = "${selectedVm.dpi} dpi",
                             showChevron = false,
                         )
@@ -372,9 +423,9 @@ fun InstanceSettingsScreen(
                                             dpi = dpi,
                                             fpsCap = selectedVm.fpsCap,
                                             message = if (vmLive) {
-                                                "DPI saved ($dpi) — restart VM to apply"
+                                                loc("DPI saved ($dpi) — restart VM to apply", "DPI 已保存（$dpi）— 重启虚拟机后生效")
                                             } else {
-                                                "DPI set to $dpi"
+                                                loc("DPI set to $dpi", "DPI 已设为 $dpi")
                                             },
                                         )
                                         if (vmLive) pendingRestartHint = true
@@ -387,8 +438,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider()
 
                         OxygenSettingRow(
-                            title = "Refresh Rate Cap",
-                            subtitle = "Target FPS pacing for guest surface",
+                            title = loc("Refresh Rate Cap", "刷新率上限"),
+                            subtitle = loc("Target FPS pacing for guest surface", "客户机画面的目标帧率"),
                             trailingValue = "${selectedVm.fpsCap} Hz",
                             showChevron = false,
                         )
@@ -411,9 +462,9 @@ fun InstanceSettingsScreen(
                                             dpi = selectedVm.dpi,
                                             fpsCap = hz,
                                             message = if (vmLive) {
-                                                "Refresh cap saved (${hz}Hz) — restart VM to apply"
+                                                loc("Refresh cap saved (${hz}Hz) — restart VM to apply", "刷新率已保存（${hz}Hz）— 重启虚拟机后生效")
                                             } else {
-                                                "Refresh rate set to ${hz}Hz"
+                                                loc("Refresh rate set to ${hz}Hz", "刷新率已设为 ${hz}Hz")
                                             },
                                         )
                                         if (vmLive) pendingRestartHint = true
@@ -437,12 +488,12 @@ fun InstanceSettingsScreen(
                     val snappedPreview = ((sliderRamMb / 512f).roundToInt() * 512).coerceIn(4096, 12288)
 
                     OxygenGroupedCard(
-                        sectionTitle = "Trinity Engine Lab",
+                        sectionTitle = loc("Trinity Engine Lab", "Trinity 引擎实验室"),
                         modifier = Modifier.oxygenEntranceReveal(index = 4, replayKey = "settings_trinity"),
                     ) {
                         OxygenSettingRow(
-                            title = "Scheduler Profile",
-                            subtitle = "Balances CPU affinity, thermals & GPU frame pacing",
+                            title = loc("Scheduler Profile", "调度配置"),
+                            subtitle = loc("Balances CPU affinity, thermals & GPU frame pacing", "平衡 CPU 亲和性、温控与 GPU 帧节奏"),
                             icon = Icons.Rounded.Speed,
                             iconBadgeColor = OxygenTheme.colors.trinityEmerald,
                             showChevron = false,
@@ -456,8 +507,7 @@ fun InstanceSettingsScreen(
                         ) {
                             TrinityMode.entries.forEach { mode ->
                                 SelectablePill(
-                                    label = mode.name.lowercase(Locale.US)
-                                        .replaceFirstChar { it.uppercaseChar() },
+                                    label = trinityModeLabel(mode),
                                     selected = currentMode == mode,
                                     accent = OxygenTheme.colors.trinityEmerald,
                                     onClick = {
@@ -465,9 +515,9 @@ fun InstanceSettingsScreen(
                                             vmId = selectedVm.id,
                                             mode = mode,
                                             message = if (vmLive) {
-                                                "Trinity Engine saved (${mode.name}) — restart VM to apply"
+                                                loc("Trinity Engine saved (${mode.name}) — restart VM to apply", "Trinity 引擎已保存（${mode.name}）— 重启虚拟机后生效")
                                             } else {
-                                                "Trinity Engine → ${mode.name}"
+                                                loc("Trinity Engine → ${mode.name}", "Trinity 引擎 → ${mode.name}")
                                             },
                                         )
                                         if (vmLive) pendingRestartHint = true
@@ -510,14 +560,14 @@ fun InstanceSettingsScreen(
                                     }
                                     Column {
                                         Text(
-                                            text = "Allocated RAM",
+                                            text = loc("Allocated RAM", "分配的内存"),
                                             style = OxygenTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
                                             color = OxygenTheme.colors.textPrimary,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
                                         )
                                         Text(
-                                            text = "4096 MB – 12288 MB container pool",
+                                            text = loc("4096 MB – 12288 MB container pool", "4096 MB – 12288 MB 容器内存池"),
                                             style = OxygenTheme.typography.bodySmall,
                                             color = OxygenTheme.colors.textSecondary,
                                             maxLines = 1,
@@ -543,9 +593,9 @@ fun InstanceSettingsScreen(
                                             vmId = selectedVm.id,
                                             ramMb = snapped,
                                             message = if (vmLive) {
-                                                "Allocated RAM saved ($snapped MB) — restart VM to apply"
+                                                loc("Allocated RAM saved ($snapped MB) — restart VM to apply", "内存已保存（$snapped MB）— 重启虚拟机后生效")
                                             } else {
-                                                "Allocated RAM set to $snapped MB"
+                                                loc("Allocated RAM set to $snapped MB", "内存已设为 $snapped MB")
                                             },
                                         )
                                         if (vmLive) pendingRestartHint = true
@@ -566,12 +616,12 @@ fun InstanceSettingsScreen(
                         val gpuAvailable = gpuPackaged && gpuHostSupported
                         val gpuOn = gpuEnabledByVm[selectedVm.id] ?: gpuAvailable
                         OxygenSettingRow(
-                            title = "Hardware GPU Acceleration (gfxstream)",
+                            title = loc("Hardware GPU Acceleration (gfxstream)", "硬件 GPU 加速 (gfxstream)"),
                             subtitle = when {
-                                !gpuHostSupported -> "Requires Android 10+ (API 29+) for ASurfaceControl GPU output; using ANGLE/lavapipe"
-                                !gpuPackaged -> "GPU stack binaries not packaged in this build; using software ANGLE"
-                                gpuOn -> "Vulkan pass-through via vine_kumquat + zero-copy AHardwareBuffer"
-                                else -> "Disabled — using CPU ANGLE/lavapipe software renderer"
+                                !gpuHostSupported -> loc("Requires Android 10+ (API 29+) for ASurfaceControl GPU output; using ANGLE/lavapipe", "需要 Android 10+ (API 29+) 才能使用 ASurfaceControl GPU 输出；将使用 ANGLE/lavapipe")
+                                !gpuPackaged -> loc("GPU stack binaries not packaged in this build; using software ANGLE", "此构建未打包 GPU 栈二进制文件；将使用软件 ANGLE")
+                                gpuOn -> loc("Vulkan pass-through via vine_kumquat + zero-copy AHardwareBuffer", "通过 vine_kumquat + 零拷贝 AHardwareBuffer 进行 Vulkan 直通")
+                                else -> loc("Disabled — using CPU ANGLE/lavapipe software renderer", "已禁用 — 使用 CPU ANGLE/lavapipe 软件渲染")
                             },
                             icon = Icons.Rounded.Bolt,
                             iconBadgeColor = OxygenTheme.colors.oxygenBlue,
@@ -582,9 +632,9 @@ fun InstanceSettingsScreen(
                                     vmId = selectedVm.id,
                                     enabled = enabled,
                                     message = if (vmLive) {
-                                        "GPU mode saved (${if (enabled) "gfxstream Vulkan" else "software"}) — restart VM to apply"
+                                        loc("GPU mode saved (${if (enabled) "gfxstream Vulkan" else "software"}) — restart VM to apply", "GPU 模式已保存（${if (enabled) "gfxstream Vulkan" else "software"}）— 重启虚拟机后生效")
                                     } else {
-                                        "GPU acceleration ${if (enabled) "enabled (Vulkan gfxstream)" else "disabled (software)"}"
+                                        loc("GPU acceleration ${if (enabled) "enabled (Vulkan gfxstream)" else "disabled (software)"}", "GPU 加速${if (enabled) "已启用（Vulkan gfxstream）" else "已禁用（软件）"}")
                                     },
                                 )
                                 if (vmLive) pendingRestartHint = true
@@ -597,11 +647,11 @@ fun InstanceSettingsScreen(
                 // 3. Hardware Identity Spoofer
                 item {
                     OxygenGroupedCard(
-                        sectionTitle = "Hardware Identity Spoofer",
+                        sectionTitle = loc("Hardware Identity Spoofer", "硬件身份伪装"),
                         modifier = Modifier.oxygenEntranceReveal(index = 5, replayKey = "settings_spoofer"),
                     ) {
                         OxygenSettingRow(
-                            title = "Active Device Identity",
+                            title = loc("Active Device Identity", "当前设备身份"),
                             subtitle = activeProfile.profileName,
                             icon = Icons.Rounded.Fingerprint,
                             iconBadgeColor = OxygenTheme.colors.signatureRed,
@@ -633,8 +683,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider()
 
                         OxygenSettingRow(
-                            title = "Randomize Fingerprint",
-                            subtitle = "Generate unique flagship build.prop & serial",
+                            title = loc("Randomize Fingerprint", "随机化指纹"),
+                            subtitle = loc("Generate unique flagship build.prop & serial", "生成唯一的旗舰 build.prop 与序列号"),
                             icon = Icons.Rounded.Shuffle,
                             iconBadgeColor = Color(0xFF8B5CF6),
                             onClick = {
@@ -648,8 +698,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider()
 
                         OxygenSettingRow(
-                            title = "Live build.prop Preview",
-                            subtitle = if (showBuildPropPreview) "Tap to collapse" else "Tap to inspect overlay keys",
+                            title = loc("Live build.prop Preview", "实时 build.prop 预览"),
+                            subtitle = if (showBuildPropPreview) loc("Tap to collapse", "点击收起") else loc("Tap to inspect overlay keys", "点击查看覆盖的键值"),
                             icon = Icons.Rounded.Terminal,
                             iconBadgeColor = OxygenTheme.colors.secondaryContainer,
                             iconTint = OxygenTheme.colors.textPrimary,
@@ -713,7 +763,7 @@ fun InstanceSettingsScreen(
                                             ) {
                                                 clipboardManager.setText(AnnotatedString(buildPropText))
                                                 buildPropCopied = true
-                                                viewModel.showToast("Copied build.prop overlay")
+                                                viewModel.showToast(loc("Copied build.prop overlay", "已复制 build.prop overlay"))
                                             },
                                     ) {
                                         Row(
@@ -728,7 +778,7 @@ fun InstanceSettingsScreen(
                                                 modifier = Modifier.size(15.dp),
                                             )
                                             Text(
-                                                text = if (buildPropCopied) "Copied!" else "Copy build.prop",
+                                                text = if (buildPropCopied) loc("Copied!", "已复制！") else loc("Copy build.prop", "复制 build.prop"),
                                                 style = OxygenTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                                 color = if (buildPropCopied) semanticEmerald else OxygenTheme.colors.textPrimary,
                                             )
@@ -743,12 +793,12 @@ fun InstanceSettingsScreen(
                 // 4. Superuser & Stealth Isolation
                 item {
                     OxygenGroupedCard(
-                        sectionTitle = "Superuser & Stealth Isolation",
+                        sectionTitle = loc("Superuser & Stealth Isolation", "超级用户与隐蔽隔离"),
                         modifier = Modifier.oxygenEntranceReveal(index = 6, replayKey = "settings_root"),
                     ) {
                         OxygenSettingRow(
-                            title = "concorde-sud Root Access",
-                            subtitle = "Bridge container su daemon to Fluid Cloud approval",
+                            title = loc("concorde-sud Root Access", "concorde-sud Root 权限"),
+                            subtitle = loc("Bridge container su daemon to Fluid Cloud approval", "将容器 su 守护进程接入 Fluid Cloud 审批"),
                             icon = Icons.Rounded.Security,
                             iconBadgeColor = OxygenTheme.colors.signatureRed,
                             checked = selectedVm.rootEnabled,
@@ -765,8 +815,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider(startIndent = 50.dp)
 
                         OxygenSettingRow(
-                            title = "Stealth Unmount",
-                            subtitle = "Hide su mounts & overlays from guest root detectors",
+                            title = loc("Stealth Unmount", "隐蔽卸载"),
+                            subtitle = loc("Hide su mounts & overlays from guest root detectors", "对客户机 root 检测隐藏 su 挂载与覆盖层"),
                             icon = Icons.Rounded.VisibilityOff,
                             iconBadgeColor = OxygenTheme.colors.warningAmber,
                             checked = selectedVm.stealthUnmount,
@@ -784,8 +834,8 @@ fun InstanceSettingsScreen(
                         OxygenHairlineDivider(startIndent = 50.dp)
 
                         OxygenSettingRow(
-                            title = "Test Fluid Cloud Root Prompt",
-                            subtitle = "Send a simulated 'su -c id' grant request",
+                            title = loc("Test Fluid Cloud Root Prompt", "测试 Fluid Cloud Root 弹窗"),
+                            subtitle = loc("Send a simulated 'su -c id' grant request", "发送一个模拟的 'su -c id' 授权请求"),
                             icon = Icons.Rounded.Fingerprint,
                             iconBadgeColor = OxygenTheme.colors.oxygenBlue,
                             onClick = { viewModel.triggerSimulatedRootPrompt(selectedVm.id) },
@@ -797,15 +847,15 @@ fun InstanceSettingsScreen(
             // 5. Android 12–16 Phantom Process Killer Helper
             item {
                 OxygenGroupedCard(
-                    sectionTitle = "Host Diagnostics • Android 12–16",
+                    sectionTitle = loc("Host Diagnostics • Android 12–16", "主机诊断 • Android 12–16"),
                     modifier = Modifier.oxygenEntranceReveal(index = 7, replayKey = "settings_diag"),
                 ) {
                     OxygenSettingRow(
-                        title = "Phantom Process Killer Helper",
-                        subtitle = "Prevent Android from terminating background VM child processes (Signal 9)",
+                        title = loc("Phantom Process Killer Helper", "幽灵进程查杀助手"),
+                        subtitle = loc("Prevent Android from terminating background VM child processes (Signal 9)", "防止 Android 终止后台虚拟机子进程（Signal 9）"),
                         icon = Icons.Rounded.BugReport,
                         iconBadgeColor = OxygenTheme.colors.warningAmber,
-                        trailingValue = "Fix Guide",
+                        trailingValue = loc("Fix Guide", "修复指南"),
                         onClick = { viewModel.setAdbHelperSheetVisible(true) },
                     )
                 }
@@ -817,7 +867,7 @@ fun InstanceSettingsScreen(
         PhantomKillerAdbBottomSheet(
             commands = viewModel.adbCommands,
             onCopy = { label, _ ->
-                viewModel.showToast("Copied $label")
+                viewModel.showToast(loc("Copied $label", "已复制 $label"))
             },
             onDismiss = { viewModel.setAdbHelperSheetVisible(false) },
         )
@@ -882,14 +932,14 @@ private fun PhantomKillerAdbBottomSheet(
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Phantom Process Killer Helper",
+                        text = loc("Phantom Process Killer Helper", "幽灵进程查杀助手"),
                         style = OxygenTheme.typography.titleLarge,
                         color = OxygenTheme.colors.textPrimary,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Run once via Wireless ADB on Android 12–16",
+                        text = loc("Run once via Wireless ADB on Android 12–16", "在 Android 12–16 上通过无线 ADB 运行一次"),
                         style = OxygenTheme.typography.bodySmall,
                         color = OxygenTheme.colors.textSecondary,
                     )
@@ -897,7 +947,7 @@ private fun PhantomKillerAdbBottomSheet(
             }
 
             Text(
-                text = "Android's ActivityManager kills child processes once more than 32 phantom processes run (Signal 9). Tap any command below to copy and execute it over Wireless Debugging or a desktop ADB shell:",
+                text = loc("Android's ActivityManager kills child processes once more than 32 phantom processes run (Signal 9). Tap any command below to copy and execute it over Wireless Debugging or a desktop ADB shell:", "Android 的 ActivityManager 在幽灵进程超过 32 个时会终止子进程（Signal 9）。点击下面任意命令即可复制，并通过无线调试或电脑上的 ADB shell 执行："),
                 style = OxygenTheme.typography.bodySmall,
                 color = OxygenTheme.colors.textSecondary,
             )
@@ -916,7 +966,7 @@ private fun PhantomKillerAdbBottomSheet(
                         .clickable(interactionSource = interaction, indication = null) {
                             clipboardManager.setText(AnnotatedString(cmd))
                             copiedKey = key
-                            onCopy("command ${index + 1}", cmd)
+                            onCopy(loc("command ${index + 1}", "命令 ${index + 1}"), cmd)
                         },
                 ) {
                     Row(
@@ -953,7 +1003,7 @@ private fun PhantomKillerAdbBottomSheet(
                         ) {
                             Icon(
                                 imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                                contentDescription = if (isCopied) "Copied" else "Copy Command",
+                                contentDescription = if (isCopied) loc("Copied", "已复制") else loc("Copy Command", "复制命令"),
                                 tint = if (isCopied) semanticEmerald else OxygenTheme.colors.signatureRed,
                                 modifier = Modifier.size(18.dp),
                             )
@@ -971,7 +1021,7 @@ private fun PhantomKillerAdbBottomSheet(
                     val joined = commands.joinToString("\n")
                     clipboardManager.setText(AnnotatedString(joined))
                     copiedKey = "all"
-                    onCopy("all ADB commands", joined)
+                    onCopy(loc("all ADB commands", "全部 ADB 命令"), joined)
                 },
                 interactionSource = copyAllInteraction,
                 modifier = Modifier
@@ -999,7 +1049,7 @@ private fun PhantomKillerAdbBottomSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (allCopied) "Copied All Commands!" else "Copy All Commands",
+                    text = if (allCopied) loc("Copied All Commands!", "已复制全部命令！") else loc("Copy All Commands", "复制全部命令"),
                     style = OxygenTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 )
             }

@@ -1,5 +1,7 @@
 package com.concorde.os.host.ui
 
+import com.concorde.os.host.loc
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -311,20 +313,20 @@ fun HostRootScreen(
 
         // Confirmation dialog before stopping any running VM instance.
         uiState.pendingStopVmId?.let { stopVmId ->
-            val vmName = instances.firstOrNull { it.id == stopVmId }?.name ?: "ConcordeOS VM"
+            val vmName = instances.firstOrNull { it.id == stopVmId }?.name ?: loc("ConcordeOS VM", "ConcordeOS 虚拟机")
             AlertDialog(
                 onDismissRequest = viewModel::dismissStopConfirmation,
                 containerColor = OxygenTheme.colors.elevatedCard,
                 title = {
                     Text(
-                        text = "Stop $vmName?",
+                        text = loc("Stop $vmName?", "停止 $vmName？"),
                         style = OxygenTheme.typography.titleLarge,
                         color = OxygenTheme.colors.textPrimary,
                     )
                 },
                 text = {
                     Text(
-                        text = "Active guest processes inside this container will be shut down cleanly. Unsaved guest work may be lost.",
+                        text = loc("Active guest processes inside this container will be shut down cleanly. Unsaved guest work may be lost.", "此容器内正在运行的客户机进程将被安全关闭。未保存的客户机工作可能丢失。"),
                         style = OxygenTheme.typography.bodyMedium,
                         color = OxygenTheme.colors.textSecondary,
                     )
@@ -332,7 +334,7 @@ fun HostRootScreen(
                 confirmButton = {
                     TextButton(onClick = { viewModel.stopInstance(stopVmId, force = false) }) {
                         Text(
-                            text = "Stop VM",
+                            text = loc("Stop VM", "停止虚拟机"),
                             color = oxygenSemanticText(OxygenTheme.colors.signatureRed, OxygenTheme.colors.isDark),
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -340,7 +342,7 @@ fun HostRootScreen(
                 },
                 dismissButton = {
                     TextButton(onClick = viewModel::dismissStopConfirmation) {
-                        Text(text = "Cancel", color = OxygenTheme.colors.textSecondary)
+                        Text(text = loc("Cancel", "取消"), color = OxygenTheme.colors.textSecondary)
                     }
                 },
             )
@@ -372,7 +374,7 @@ internal fun HostFluidCloudCapsule(
     val resolvedActions = if (alert.actions.isNotEmpty()) {
         alert.actions.map(::formatFluidActionLabel)
     } else if (alert.category == FluidAlertCategory.ROOT_PROMPT) {
-        listOf("Allow", "Deny")
+        listOf(loc("Allow", "允许"), loc("Deny", "拒绝"))
     } else {
         emptyList()
     }
@@ -402,7 +404,7 @@ internal fun HostFluidCloudCapsule(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = if (overflowCount > 0) "$overflowCount more live alert(s)" else "Live Alert",
+                        text = if (overflowCount > 0) loc("$overflowCount more live alert(s)", "还有 $overflowCount 条实时提醒") else loc("Live Alert", "实时提醒"),
                         style = OxygenTheme.typography.labelSmall,
                         color = Color(0xFF9E9EA8),
                     )
@@ -416,12 +418,12 @@ internal fun HostFluidCloudCapsule(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
-                            contentDescription = "Dismiss",
+                            contentDescription = loc("Dismiss", "关闭"),
                             tint = Color(0xFFC4C4CE),
                             modifier = Modifier.size(14.dp),
                         )
                         Text(
-                            text = "Dismiss",
+                            text = loc("Dismiss", "关闭"),
                             style = OxygenTheme.typography.labelSmall,
                             color = Color(0xFFC4C4CE),
                         )
@@ -435,11 +437,11 @@ internal fun HostFluidCloudCapsule(
 }
 
 private fun formatFluidActionLabel(raw: String): String = when (raw.trim().uppercase()) {
-    "ALLOW_ONCE" -> "Allow"
-    "ALLOW_ALWAYS" -> "Always"
-    "DENY" -> "Deny"
-    "STOP" -> "Stop"
-    "DISMISS" -> "Dismiss"
+    "ALLOW_ONCE" -> loc("Allow", "允许")
+    "ALLOW_ALWAYS" -> loc("Always", "始终允许")
+    "DENY" -> loc("Deny", "拒绝")
+    "STOP" -> loc("Stop", "停止")
+    "DISMISS" -> loc("Dismiss", "关闭")
     else -> raw.replace('_', ' ').lowercase().replaceFirstChar { it.uppercaseChar() }
 }
 
@@ -485,10 +487,10 @@ private fun OxygenFloatingNavDock(
 ) {
     val dockItems = remember {
         listOf(
-            Triple(HostTab.CONTROL_DECK, "Deck", Icons.Rounded.Dashboard),
-            Triple(HostTab.ROM_HUB, "ROM Hub", Icons.Rounded.SystemUpdate),
-            Triple(HostTab.VIEWPORT, "Viewport", Icons.Rounded.Smartphone),
-            Triple(HostTab.SETTINGS, "Settings", Icons.Rounded.Tune),
+            Triple(HostTab.CONTROL_DECK, loc("Deck", "控制台"), Icons.Rounded.Dashboard),
+            Triple(HostTab.ROM_HUB, loc("ROM Hub", "ROM 中心"), Icons.Rounded.SystemUpdate),
+            Triple(HostTab.VIEWPORT, loc("Viewport", "画面"), Icons.Rounded.Smartphone),
+            Triple(HostTab.SETTINGS, loc("Settings", "设置"), Icons.Rounded.Tune),
         )
     }
     val activeIndex = dockItems.indexOfFirst { it.first == activeTab }.coerceAtLeast(0)
@@ -655,9 +657,9 @@ internal fun RootPromptRefractiveDialog(
                 RefractiveRingUnlock(
                     onUnlocked = if (alwaysAllowMode) onAllowAlways else onAllowOnce,
                     label = if (alwaysAllowMode) {
-                        "Hold to Always Grant Root"
+                        loc("Hold to Always Grant Root", "长按以始终授予 Root 权限")
                     } else {
-                        "Hold to Grant Root (Once)"
+                        loc("Hold to Grant Root (Once)", "长按以授予 Root 权限（一次）")
                     },
                     holdDurationMs = 760,
                     accentColor = OxygenTheme.colors.signatureRed,
@@ -683,7 +685,7 @@ internal fun RootPromptRefractiveDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = "Deny",
+                                text = loc("Deny", "拒绝"),
                                 style = OxygenTheme.typography.labelLarge,
                                 color = OxygenTheme.colors.textPrimary,
                             )
@@ -702,7 +704,7 @@ internal fun RootPromptRefractiveDialog(
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                text = if (alwaysAllowMode) "Allow Once" else "Always Allow",
+                                text = if (alwaysAllowMode) loc("Allow Once", "仅允许一次") else loc("Always Allow", "始终允许"),
                                 style = OxygenTheme.typography.labelLarge,
                                 color = oxygenSemanticText(OxygenTheme.colors.signatureRed, OxygenTheme.colors.isDark),
                                 maxLines = 1,
@@ -715,7 +717,7 @@ internal fun RootPromptRefractiveDialog(
                 Spacer(modifier = Modifier.height(4.dp))
                 TextButton(onClick = onDismiss) {
                     Text(
-                        text = "Cancel",
+                        text = loc("Cancel", "取消"),
                         style = OxygenTheme.typography.labelMedium,
                         color = OxygenTheme.colors.textTertiary,
                     )

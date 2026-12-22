@@ -1,5 +1,7 @@
 package com.concorde.os.host.ui
 
+import com.concorde.os.host.loc
+
 import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
@@ -205,12 +207,12 @@ fun LiveVmViewportScreen(
                                 color = OxygenTheme.colors.oxygenBlue,
                             )
                             Text(
-                                text = "Starting Android Container (Wayondroid)…",
+                                text = loc("Starting Android Container (Wayondroid)…", "正在启动 Android 容器 (Wayondroid)…"),
                                 style = OxygenTheme.typography.titleSmall,
                                 color = Color(0xFFF5F5F7),
                             )
                             Text(
-                                text = "First boot extracts system.img & compiles ART caches.\nWaiting for vine_wl display buffer…",
+                                text = loc("First boot extracts system.img & compiles ART caches.\nWaiting for vine_wl display buffer…", "首次启动会解压 system.img 并编译 ART 缓存。\n正在等待 vine_wl 显示缓冲区…"),
                                 style = OxygenTheme.typography.bodySmall,
                                 color = Color(0xFFA2A2AE),
                                 textAlign = TextAlign.Center,
@@ -224,7 +226,7 @@ fun LiveVmViewportScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "View Guest Logs",
+                                    text = loc("View Guest Logs", "查看客户机日志"),
                                     color = OxygenTheme.colors.oxygenBlue,
                                     style = OxygenTheme.typography.labelLarge,
                                 )
@@ -276,18 +278,18 @@ fun LiveVmViewportScreen(
                     }
 
                     RedOneText(
-                        text = vm?.name ?: "No VM Selected",
+                        text = vm?.name ?: loc("No VM Selected", "未选择虚拟机"),
                         style = OxygenTheme.typography.headlineMedium,
                         baseColor = Color(0xFFF5F5F7),
                         textAlign = TextAlign.Center,
                     )
                     Text(
                         text = when {
-                            vm == null -> "Return to Control Deck to provision a ConcordeOS 16 VM."
+                            vm == null -> loc("Return to Control Deck to provision a ConcordeOS 16 VM.", "返回控制台以创建 ConcordeOS 16 虚拟机。")
                             vm.state.equals("ERROR", ignoreCase = true) ->
-                                "Container stopped with an error (${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz). Inspect guest logs or retry Boot."
+                                loc("Container stopped with an error (${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz). Inspect guest logs or retry Boot.", "容器因错误停止（${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz）。请查看客户机日志或重试启动。")
                             else ->
-                                "Container is stopped (${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz). Boot to attach live guest SurfaceView."
+                                loc("Container is stopped (${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz). Boot to attach live guest SurfaceView.", "容器已停止（${vm.resolutionWidth}x${vm.resolutionHeight} • ${vm.fpsCap}Hz）。启动后即可接入实时客户机画面。")
                         },
                         style = OxygenTheme.typography.bodyMedium,
                         color = Color(0xFFA2A2AE),
@@ -321,7 +323,7 @@ fun LiveVmViewportScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Boot ConcordeOS",
+                                    text = loc("Boot ConcordeOS", "启动 ConcordeOS"),
                                     style = OxygenTheme.typography.labelLarge,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -356,7 +358,7 @@ fun LiveVmViewportScreen(
                                         modifier = Modifier.size(16.dp),
                                     )
                                     Text(
-                                        text = "View Guest Logs",
+                                        text = loc("View Guest Logs", "查看客户机日志"),
                                         style = OxygenTheme.typography.labelLarge,
                                         color = Color.White,
                                         maxLines = 1,
@@ -392,7 +394,7 @@ fun LiveVmViewportScreen(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Text(
-                                    text = "Control Deck",
+                                    text = loc("Control Deck", "控制台"),
                                     style = OxygenTheme.typography.labelLarge,
                                     color = Color.White,
                                     maxLines = 1,
@@ -442,7 +444,7 @@ fun LiveVmViewportScreen(
                         text = if (fps > 0) {
                             String.format(Locale.US, "%d FPS • %.1fms • %d%%", fps, frameMs, cpu)
                         } else {
-                            String.format(Locale.US, "Attaching • %d%% CPU", cpu)
+                            String.format(Locale.US, loc("Attaching • %d%% CPU", "正在连接 • %d%% CPU"), cpu)
                         },
                         style = OxygenTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = OxygenTheme.colors.trinityEmerald,
@@ -503,9 +505,9 @@ fun LiveVmViewportScreen(
                     title = vm?.name ?: "ConcordeOS",
                     subtitle = if (running) {
                         val liveFps = telemetry?.fps ?: 0
-                        if (liveFps > 0) "${liveFps}Hz" else "Live"
+                        if (liveFps > 0) "${liveFps}Hz" else loc("Live", "实时")
                     } else {
-                        vm?.state ?: "Idle"
+                        if (vm != null) vmStateLabel(vm.state) else loc("Idle", "空闲")
                     },
                     expanded = controlsExpanded,
                     onToggleExpand = { controlsExpanded = !controlsExpanded },
@@ -525,17 +527,17 @@ fun LiveVmViewportScreen(
                                 ) {
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.Save,
-                                        label = "Snapshot",
+                                        label = loc("Snapshot", "快照"),
                                         accent = OxygenTheme.colors.oxygenBlue,
                                         onClick = {
                                             controlsExpanded = false
-                                            viewModel.createSnapshot(vm.id, "Quick Viewport", "")
+                                            viewModel.createSnapshot(vm.id, loc("Quick Viewport", "快捷画面"), "")
                                         },
                                         modifier = Modifier.weight(1f),
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.Security,
-                                        label = if (vm.rootEnabled) "Root ON" else "Root OFF",
+                                        label = if (vm.rootEnabled) loc("Root ON", "Root 已开") else loc("Root OFF", "Root 已关"),
                                         accent = OxygenTheme.colors.signatureRed,
                                         onClick = {
                                             viewModel.setRootEnabled(
@@ -548,7 +550,7 @@ fun LiveVmViewportScreen(
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.FolderZip,
-                                        label = "Drop File",
+                                        label = loc("Drop File", "投放文件"),
                                         accent = OxygenTheme.colors.warningAmber,
                                         onClick = {
                                             controlsExpanded = false
@@ -564,14 +566,14 @@ fun LiveVmViewportScreen(
                                 ) {
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.Speed,
-                                        label = if (fpsHudVisible) "Hide HUD" else "Show HUD",
+                                        label = if (fpsHudVisible) loc("Hide HUD", "隐藏 HUD") else loc("Show HUD", "显示 HUD"),
                                         accent = OxygenTheme.colors.trinityEmerald,
                                         onClick = viewModel::toggleFpsHud,
                                         modifier = Modifier.weight(1f),
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.Security,
-                                        label = "Test su",
+                                        label = loc("Test su", "测试 su"),
                                         accent = OxygenTheme.colors.signatureRed,
                                         onClick = {
                                             controlsExpanded = false
@@ -581,7 +583,7 @@ fun LiveVmViewportScreen(
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.PowerSettingsNew,
-                                        label = if (running) "Stop" else "Exit",
+                                        label = if (running) loc("Stop", "停止") else loc("Exit", "退出"),
                                         accent = OxygenTheme.colors.signatureRed,
                                         onClick = {
                                             controlsExpanded = false
@@ -601,7 +603,7 @@ fun LiveVmViewportScreen(
                                 ) {
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.BugReport,
-                                        label = "Logs",
+                                        label = loc("Logs", "日志"),
                                         accent = OxygenTheme.colors.oxygenBlue,
                                         onClick = {
                                             controlsExpanded = false
@@ -611,7 +613,7 @@ fun LiveVmViewportScreen(
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                                        label = "Guest Back",
+                                        label = loc("Guest Back", "客户机返回"),
                                         accent = OxygenTheme.colors.trinityEmerald,
                                         onClick = {
                                             viewModel.sendGuestKeyTap(vm.id, KeyEvent.KEYCODE_BACK)
@@ -620,7 +622,7 @@ fun LiveVmViewportScreen(
                                     )
                                     CapsuleActionChip(
                                         icon = Icons.Rounded.Home,
-                                        label = "Guest Home",
+                                        label = loc("Guest Home", "客户机主屏幕"),
                                         accent = OxygenTheme.colors.warningAmber,
                                         onClick = {
                                             viewModel.sendGuestKeyTap(vm.id, KeyEvent.KEYCODE_HOME)
@@ -651,7 +653,7 @@ fun LiveVmViewportScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Back to Control Deck",
+                                        text = loc("Back to Control Deck", "返回控制台"),
                                         style = OxygenTheme.typography.labelMedium,
                                         color = Color.White,
                                     )
@@ -742,7 +744,7 @@ fun LiveVmViewportScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Smart Sidebar",
+                            text = loc("Smart Sidebar", "智能侧边栏"),
                             style = OxygenTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = Color(0xFFF5F5F7),
                             modifier = Modifier.weight(1f),
@@ -758,7 +760,7 @@ fun LiveVmViewportScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Close,
-                                contentDescription = "Close Sidebar",
+                                contentDescription = loc("Close Sidebar", "关闭侧边栏"),
                                 tint = Color(0xFFB8B8C2),
                                 modifier = Modifier.size(18.dp),
                             )
@@ -767,7 +769,7 @@ fun LiveVmViewportScreen(
 
                     SidebarActionRow(
                         icon = Icons.Rounded.FolderZip,
-                        title = "O+ Connect File Drop",
+                        title = loc("O+ Connect File Drop", "O+ Connect 文件投放"),
                         subtitle = "/sdcard/ConcordeShare",
                         accent = OxygenTheme.colors.oxygenBlue,
                         onClick = {
@@ -782,8 +784,8 @@ fun LiveVmViewportScreen(
 
                     SidebarActionRow(
                         icon = Icons.Rounded.ContentPaste,
-                        title = "Clipboard Sync",
-                        subtitle = "Host → Guest text",
+                        title = loc("Clipboard Sync", "剪贴板同步"),
+                        subtitle = loc("Host → Guest text", "主机 → 客户机 文本"),
                         accent = OxygenTheme.colors.trinityEmerald,
                         onClick = {
                             val clipText = clipboardManager.getText()?.text.orEmpty()
@@ -798,14 +800,14 @@ fun LiveVmViewportScreen(
 
                     SidebarActionRow(
                         icon = Icons.Rounded.CameraAlt,
-                        title = "Capture Frame",
-                        subtitle = if (running) "Save PNG via PixelCopy" else "Boot VM first",
+                        title = loc("Capture Frame", "截取画面"),
+                        subtitle = if (running) loc("Save PNG via PixelCopy", "通过 PixelCopy 保存 PNG") else loc("Boot VM first", "请先启动虚拟机"),
                         accent = OxygenTheme.colors.warningAmber,
                         onClick = {
                             viewModel.setSmartSidebarOpen(false)
                             val targetView = surfaceViewRef
                             if (!running || targetView == null || targetView.width <= 0 || targetView.height <= 0) {
-                                viewModel.showToast("Start the VM viewport before capturing", isError = true)
+                                viewModel.showToast(loc("Start the VM viewport before capturing", "请先启动虚拟机画面再截图"), isError = true)
                             } else {
                                 captureSurfaceFrame(context, targetView, vm?.name ?: "ConcordeOS") { ok, msg ->
                                     viewModel.showToast(msg, isError = !ok)
@@ -816,16 +818,16 @@ fun LiveVmViewportScreen(
 
                     SidebarActionRow(
                         icon = Icons.Rounded.Speed,
-                        title = "Trinity FPS HUD",
-                        subtitle = if (fpsHudVisible) "Overlay visible" else "Overlay hidden",
+                        title = loc("Trinity FPS HUD", "Trinity FPS HUD"),
+                        subtitle = if (fpsHudVisible) loc("Overlay visible", "覆盖层可见") else loc("Overlay hidden", "覆盖层已隐藏"),
                         accent = OxygenTheme.colors.trinityEmerald,
                         onClick = { viewModel.toggleFpsHud() },
                     )
 
                     SidebarActionRow(
                         icon = Icons.Rounded.BugReport,
-                        title = "Guest Diagnostics",
-                        subtitle = if (isWayondroid) "Wayondroid diag & logs" else "Runtime log summary",
+                        title = loc("Guest Diagnostics", "客户机诊断"),
+                        subtitle = if (isWayondroid) loc("Wayondroid diag & logs", "Wayondroid 诊断与日志") else loc("Runtime log summary", "运行时日志摘要"),
                         accent = OxygenTheme.colors.oxygenBlue,
                         onClick = {
                             viewModel.setSmartSidebarOpen(false)
@@ -835,8 +837,8 @@ fun LiveVmViewportScreen(
 
                     SidebarActionRow(
                         icon = Icons.AutoMirrored.Rounded.ArrowBack,
-                        title = "Control Deck",
-                        subtitle = "Exit live viewport",
+                        title = loc("Control Deck", "控制台"),
+                        subtitle = loc("Exit live viewport", "退出实时画面"),
                         accent = OxygenTheme.colors.signatureRed,
                         onClick = {
                             viewModel.setSmartSidebarOpen(false)
@@ -863,7 +865,7 @@ fun LiveVmViewportScreen(
                             modifier = Modifier.size(20.dp),
                         )
                         Text(
-                            text = "Guest Diagnostics",
+                            text = loc("Guest Diagnostics", "客户机诊断"),
                             style = OxygenTheme.typography.titleLarge,
                             color = OxygenTheme.colors.textPrimary,
                         )
@@ -887,7 +889,7 @@ fun LiveVmViewportScreen(
                                     color = OxygenTheme.colors.oxygenBlue,
                                 )
                                 Text(
-                                    text = "Collecting guest logs…",
+                                    text = loc("Collecting guest logs…", "正在收集客户机日志…"),
                                     style = OxygenTheme.typography.bodySmall,
                                     color = OxygenTheme.colors.textSecondary,
                                 )
@@ -895,7 +897,7 @@ fun LiveVmViewportScreen(
                         } else {
                             SelectionContainer {
                                 Text(
-                                    text = diagText.ifBlank { "No diagnostic output yet." },
+                                    text = diagText.ifBlank { loc("No diagnostic output yet.", "暂无诊断输出。") },
                                     style = OxygenTheme.typography.bodySmall.copy(fontFamily = ConcordeMonoFontFamily),
                                     color = OxygenTheme.colors.textPrimary,
                                 )
@@ -906,7 +908,7 @@ fun LiveVmViewportScreen(
                 confirmButton = {
                     TextButton(onClick = {
                         clipboardManager.setText(AnnotatedString(diagText))
-                        viewModel.showToast("Diagnostics copied")
+                        viewModel.showToast(loc("Diagnostics copied", "诊断已复制"))
                     }) {
                         Icon(
                             imageVector = Icons.Rounded.ContentCopy,
@@ -915,16 +917,16 @@ fun LiveVmViewportScreen(
                             tint = OxygenTheme.colors.oxygenBlue,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Copy", color = OxygenTheme.colors.oxygenBlue)
+                        Text(text = loc("Copy", "复制"), color = OxygenTheme.colors.oxygenBlue)
                     }
                 },
                 dismissButton = {
                     Row {
                         TextButton(onClick = { diagRefreshKey++ }) {
-                            Text(text = "Refresh", color = OxygenTheme.colors.textPrimary)
+                            Text(text = loc("Refresh", "刷新"), color = OxygenTheme.colors.textPrimary)
                         }
                         TextButton(onClick = { showDiagDialog = false }) {
-                            Text(text = "Close", color = OxygenTheme.colors.textSecondary)
+                            Text(text = loc("Close", "关闭"), color = OxygenTheme.colors.textSecondary)
                         }
                     }
                 },
@@ -1096,7 +1098,7 @@ private fun captureSurfaceFrame(
     val w = surfaceView.width
     val h = surfaceView.height
     if (w <= 0 || h <= 0) {
-        onResult(false, "Surface not ready for capture")
+        onResult(false, loc("Surface not ready for capture", "画面尚未就绪，无法截图"))
         return
     }
     val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -1108,7 +1110,7 @@ private fun captureSurfaceFrame(
             { copyResult ->
                 if (copyResult != PixelCopy.SUCCESS) {
                     bitmap.recycle()
-                    onResult(false, "Capture failed (PixelCopy code $copyResult)")
+                    onResult(false, loc("Capture failed (PixelCopy code $copyResult)", "截图失败（PixelCopy 代码 $copyResult）"))
                     return@request
                 }
                 val fileName = "ConcordeOS_${System.currentTimeMillis()}.png"
@@ -1121,23 +1123,23 @@ private fun captureSurfaceFrame(
                         }
                     }
                     val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-                        ?: throw IOException("MediaStore insert failed")
+                        ?: throw IOException(loc("MediaStore insert failed", "MediaStore 插入失败"))
                     context.contentResolver.openOutputStream(uri)?.use { out ->
                         bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-                    } ?: throw IOException("Unable to open image stream")
+                    } ?: throw IOException(loc("Unable to open image stream", "无法打开图片输出流"))
                 }.isSuccess
                 bitmap.recycle()
                 if (saved) {
-                    onResult(true, "Saved $fileName from $vmName")
+                    onResult(true, loc("Saved $fileName from $vmName", "已保存 $fileName（来自 $vmName）"))
                 } else {
-                    onResult(false, "Could not save screenshot (storage unavailable)")
+                    onResult(false, loc("Could not save screenshot (storage unavailable)", "无法保存截图（存储不可用）"))
                 }
             },
             handler,
         )
     } catch (e: Exception) {
         bitmap.recycle()
-        onResult(false, e.message ?: "Screenshot failed")
+        onResult(false, e.message ?: loc("Screenshot failed", "截图失败"))
     }
 }
 

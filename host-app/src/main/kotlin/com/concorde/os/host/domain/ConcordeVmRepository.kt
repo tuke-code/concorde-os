@@ -1,5 +1,7 @@
 package com.concorde.os.host.domain
 
+import com.concorde.os.host.loc
+
 import android.content.Context
 import android.net.LocalSocket
 import android.net.LocalSocketAddress
@@ -262,7 +264,7 @@ class ConcordeVmRepository(
                 return@withLock existing
             }
             createInstance(
-                name = "ConcordeOS 16 · Primary",
+                name = loc("ConcordeOS 16 · Primary", "ConcordeOS 16 · 主实例"),
                 trinityMode = TrinityMode.PERFORMANCE,
                 ramMb = 6144,
                 fpsCap = 120,
@@ -281,7 +283,7 @@ class ConcordeVmRepository(
         val vmId = "vm-${UUID.randomUUID().toString().take(8)}"
         val entity = VmInstanceEntity(
             id = vmId,
-            name = name.trim().ifBlank { "ConcordeOS Instance" },
+            name = name.trim().ifBlank { loc("ConcordeOS Instance", "ConcordeOS 实例") },
             romVersion = DEFAULT_ROM_VERSION,
             rootEnabled = true,
             stealthUnmount = false,
@@ -348,7 +350,7 @@ class ConcordeVmRepository(
                         alertId = vmStatusAlertId(vmId),
                         category = FluidAlertCategory.VM_STATUS,
                         title = vm.name,
-                        subtitle = "Initializing container runtime…",
+                        subtitle = loc("Initializing container runtime…", "正在初始化容器运行时…"),
                         accentHex = "#EB0028",
                         progress = 0.25f,
                         active = true,
@@ -376,9 +378,9 @@ class ConcordeVmRepository(
                     initCode != ConcordeNativeBridge.STATUS_ALREADY_RUNNING
                 ) {
                     val errorMsg = if (initCode == ConcordeNativeBridge.STATUS_ROOTFS_INVALID) {
-                        "No valid ROM rootfs found. Download or sideload a ConcordeOS ROM in ROM Hub first."
+                        loc("No valid ROM rootfs found. Download or sideload a ConcordeOS ROM in ROM Hub first.", "未找到有效的 ROM rootfs。请先在 ROM 中心下载或导入 ConcordeOS ROM。")
                     } else {
-                        "Container initialization failed (code $initCode)"
+                        loc("Container initialization failed (code $initCode)", "容器初始化失败（代码 $initCode）")
                     }
                     vmDao.updateStateUptimeAndBootTimestamp(vmId, STATE_ERROR, vm.uptimeSeconds, 0L)
                     fluidCloud.upsert(
@@ -408,7 +410,7 @@ class ConcordeVmRepository(
                 if (startCode != ConcordeNativeBridge.STATUS_OK &&
                     startCode != ConcordeNativeBridge.STATUS_ALREADY_RUNNING
                 ) {
-                    val errorMsg = "Guest start failed (code $startCode)"
+                    val errorMsg = loc("Guest start failed (code $startCode)", "客户机启动失败（代码 $startCode）")
                     vmDao.updateStateUptimeAndBootTimestamp(vmId, STATE_ERROR, vm.uptimeSeconds, 0L)
                     fluidCloud.upsert(
                         FluidCloudEvent(
@@ -432,7 +434,7 @@ class ConcordeVmRepository(
                         alertId = vmStatusAlertId(vmId),
                         category = FluidAlertCategory.VM_STATUS,
                         title = vm.name,
-                        subtitle = "Active · ${vm.trinityMode} · ${vm.fpsCap} Hz",
+                        subtitle = loc("Active · ${vm.trinityMode} · ${vm.fpsCap} Hz", "当前 · ${vm.trinityMode} · ${vm.fpsCap} Hz"),
                         accentHex = "#00C853",
                         active = true,
                         actions = listOf("STOP"),
@@ -455,7 +457,7 @@ class ConcordeVmRepository(
                         alertId = vmStatusAlertId(vmId),
                         category = FluidAlertCategory.VM_STATUS,
                         title = vm.name,
-                        subtitle = e.message ?: "Boot failed",
+                        subtitle = e.message ?: loc("Boot failed", "启动失败"),
                         accentHex = "#EB0028",
                         active = true,
                     ),
@@ -478,7 +480,7 @@ class ConcordeVmRepository(
     ): Result<Unit> {
         val vmId = vm.id
         if (!wayondroidClient.isBinaryPackaged()) {
-            val errorMsg = "Wayondroid native engine binaries are not packaged in this build."
+            val errorMsg = loc("Wayondroid native engine binaries are not packaged in this build.", "此构建未打包 Wayondroid 原生引擎二进制文件。")
             vmDao.updateStateUptimeAndBootTimestamp(vmId, STATE_ERROR, vm.uptimeSeconds, 0L)
             fluidCloud.upsert(
                 FluidCloudEvent(
@@ -498,7 +500,7 @@ class ConcordeVmRepository(
                 alertId = vmStatusAlertId(vmId),
                 category = FluidAlertCategory.VM_STATUS,
                 title = vm.name,
-                subtitle = "Starting Wayondroid (tawcroot + binderd)…",
+                subtitle = loc("Starting Wayondroid (tawcroot + binderd)…", "正在启动 Wayondroid（tawcroot + binderd）…"),
                 accentHex = "#EB0028",
                 progress = 0.25f,
                 active = true,
@@ -507,7 +509,7 @@ class ConcordeVmRepository(
 
         val connectResult = wayondroidClient.ensureConnected()
         if (connectResult.isFailure) {
-            val err = connectResult.exceptionOrNull()?.message ?: "Failed to start Wayondroid helper"
+            val err = connectResult.exceptionOrNull()?.message ?: loc("Failed to start Wayondroid helper", "启动 Wayondroid helper 失败")
             vmDao.updateStateUptimeAndBootTimestamp(vmId, STATE_ERROR, vm.uptimeSeconds, 0L)
             fluidCloud.upsert(
                 FluidCloudEvent(
@@ -538,7 +540,7 @@ class ConcordeVmRepository(
             timeoutMs = 45_000L,
         )
         if (!startReply.ok) {
-            val err = startReply.payload.ifBlank { "Wayondroid start failed" }
+            val err = startReply.payload.ifBlank { loc("Wayondroid start failed", "Wayondroid 启动失败") }
             vmDao.updateStateUptimeAndBootTimestamp(vmId, STATE_ERROR, vm.uptimeSeconds, 0L)
             fluidCloud.upsert(
                 FluidCloudEvent(
@@ -563,7 +565,7 @@ class ConcordeVmRepository(
                 alertId = vmStatusAlertId(vmId),
                 category = FluidAlertCategory.VM_STATUS,
                 title = vm.name,
-                subtitle = "Booting Android 13 (first boot extracts & optimizes)…",
+                subtitle = loc("Booting Android 13 (first boot extracts & optimizes)…", "正在启动 Android 13（首次启动将解压并优化）…"),
                 accentHex = "#1A73E8",
                 progress = 0.55f,
                 active = true,
@@ -593,7 +595,7 @@ class ConcordeVmRepository(
                                 alertId = vmStatusAlertId(vmId),
                                 category = FluidAlertCategory.VM_STATUS,
                                 title = vm.name,
-                                subtitle = "Booting Android 13…",
+                                subtitle = loc("Booting Android 13…", "正在启动 Android 13…"),
                                 accentHex = "#1A73E8",
                                 progress = 0.65f,
                                 active = true,
@@ -610,7 +612,7 @@ class ConcordeVmRepository(
                                 alertId = vmStatusAlertId(vmId),
                                 category = FluidAlertCategory.VM_STATUS,
                                 title = vm.name,
-                                subtitle = "Android 13 Running · ${vm.fpsCap.coerceIn(30, 120)} Hz",
+                                subtitle = loc("Android 13 Running · ${vm.fpsCap.coerceIn(30, 120)} Hz", "Android 13 运行中 · ${vm.fpsCap.coerceIn(30, 120)} Hz"),
                                 accentHex = "#00C853",
                                 active = true,
                                 actions = listOf("STOP"),
@@ -621,7 +623,7 @@ class ConcordeVmRepository(
                     "error" -> {
                         activeWayondroidVms.remove(vmId)
                         closeWayondroidDisplay(vmId)
-                        val reason = errorText.ifBlank { "Wayondroid guest exited with error" }
+                        val reason = errorText.ifBlank { loc("Wayondroid guest exited with error", "Wayondroid 客户机异常退出") }
                         Log.e("WayondroidEngine", "VM $vmId stopped with error: $reason")
                         handleNativeExit(vm, STATE_ERROR, reason)
                         scope.launch {
@@ -758,7 +760,7 @@ class ConcordeVmRepository(
             FluidCloudEvent(
                 alertId = alertId,
                 category = FluidAlertCategory.ROOT_PROMPT,
-                title = "Superuser Request",
+                title = loc("Superuser Request", "超级用户请求"),
                 subtitle = "$packageName · $command",
                 accentHex = "#EB0028",
                 active = true,
@@ -808,7 +810,7 @@ class ConcordeVmRepository(
                 FluidCloudEvent(
                     alertId = "snap-op-$vmId",
                     category = FluidAlertCategory.VM_STATUS,
-                    title = "Creating Snapshot",
+                    title = loc("Creating Snapshot", "正在创建快照"),
                     subtitle = label.ifBlank { snapshotId },
                     accentHex = "#EB0028",
                     progress = 0.4f,
@@ -911,7 +913,7 @@ class ConcordeVmRepository(
         try {
             _waydroidState.value = WaydroidInstallState.Installing(
                 label = variant.displayName,
-                stage = "Preparing Waydroid download…",
+                stage = loc("Preparing Waydroid download…", "正在准备 Waydroid 下载…"),
                 progress = 0.01f,
             )
             val versionLabel = waydroidInstaller.installVariant(
@@ -941,14 +943,14 @@ class ConcordeVmRepository(
             _wayondroidVmIds.update { it + vm.id }
             _waydroidState.value = WaydroidInstallState.Ready(versionLabel, vm.id)
         } catch (ce: CancellationException) {
-            _waydroidState.value = WaydroidInstallState.Error("Waydroid download cancelled", retryVariant = variant)
+            _waydroidState.value = WaydroidInstallState.Error(loc("Waydroid download cancelled", "Waydroid 下载已取消"), retryVariant = variant)
             throw ce
         } catch (oom: OutOfMemoryError) {
-            _waydroidState.value = WaydroidInstallState.Error("Out of memory installing Waydroid image", retryVariant = variant)
+            _waydroidState.value = WaydroidInstallState.Error(loc("Out of memory installing Waydroid image", "安装 Waydroid 镜像时内存不足"), retryVariant = variant)
             throw oom
         } catch (e: Exception) {
             _waydroidState.value = WaydroidInstallState.Error(
-                reason = e.message ?: "Waydroid installation failed",
+                reason = e.message ?: loc("Waydroid installation failed", "Waydroid 安装失败"),
                 retryVariant = variant,
             )
         } finally {
@@ -975,7 +977,7 @@ class ConcordeVmRepository(
         targetVmId: String? = null,
     ) = withContext(Dispatchers.IO) {
         val vm = resolveTargetVm(targetVmId)
-            ?: throw IllegalStateException("No VM instance available to import ROM into")
+            ?: throw IllegalStateException(loc("No VM instance available to import ROM into", "没有可导入 ROM 的虚拟机实例"))
         if (vm.state == STATE_RUNNING || vm.state == STATE_BOOTING) {
             vmMutex(vm.id).withLock { stopInstanceLocked(vm.id, force = false) }
         }
@@ -984,7 +986,7 @@ class ConcordeVmRepository(
         try {
             _waydroidState.value = WaydroidInstallState.Installing(
                 label = displayName,
-                stage = "Detecting ROM format…",
+                stage = loc("Detecting ROM format…", "正在检测 ROM 格式…"),
                 progress = 0.04f,
             )
             val result = universalImporter.importRom(
@@ -1023,13 +1025,13 @@ class ConcordeVmRepository(
             }
             _waydroidState.value = WaydroidInstallState.Ready(result.displayVersion, vm.id)
         } catch (ce: CancellationException) {
-            _waydroidState.value = WaydroidInstallState.Error("ROM import cancelled")
+            _waydroidState.value = WaydroidInstallState.Error(loc("ROM import cancelled", "ROM 导入已取消"))
             throw ce
         } catch (oom: OutOfMemoryError) {
-            _waydroidState.value = WaydroidInstallState.Error("Out of memory importing ROM")
+            _waydroidState.value = WaydroidInstallState.Error(loc("Out of memory importing ROM", "导入 ROM 时内存不足"))
             throw oom
         } catch (e: Exception) {
-            _waydroidState.value = WaydroidInstallState.Error(e.message ?: "ROM import failed")
+            _waydroidState.value = WaydroidInstallState.Error(e.message ?: loc("ROM import failed", "ROM 导入失败"))
         } finally {
             fluidCloud.dismiss(alertId)
             activeWaydroidJob = null
@@ -1041,14 +1043,14 @@ class ConcordeVmRepository(
         targetVmId: String? = null,
     ) = withContext(Dispatchers.IO) {
         val vm = resolveTargetVm(targetVmId)
-            ?: throw IllegalStateException("No VM instance available")
+            ?: throw IllegalStateException(loc("No VM instance available", "没有可用的虚拟机实例"))
         if (!activeWayondroidVms.contains(vm.id)) {
             val msg = "Boot ${vm.name} first before installing ${app.name} into the guest container."
             _guestAppState.value = GuestAppInstallState.Error(msg)
             return@withContext
         }
         try {
-            _guestAppState.value = GuestAppInstallState.Working(app.name, "Starting download…", 0.05f)
+            _guestAppState.value = GuestAppInstallState.Working(app.name, loc("Starting download…", "正在开始下载…"), 0.05f)
             val msg = guestAppInstaller.installCuratedApp(
                 app = app,
                 vmId = vm.id,
@@ -1072,14 +1074,14 @@ class ConcordeVmRepository(
         targetVmId: String? = null,
     ) = withContext(Dispatchers.IO) {
         val vm = resolveTargetVm(targetVmId)
-            ?: throw IllegalStateException("No VM instance available")
+            ?: throw IllegalStateException(loc("No VM instance available", "没有可用的虚拟机实例"))
         if (!activeWayondroidVms.contains(vm.id)) {
             val msg = "Boot ${vm.name} first before sideloading APKs into the guest."
             _guestAppState.value = GuestAppInstallState.Error(msg)
             return@withContext
         }
         try {
-            _guestAppState.value = GuestAppInstallState.Working(displayName, "Staging APK…", 0.1f)
+            _guestAppState.value = GuestAppInstallState.Working(displayName, loc("Staging APK…", "正在准备 APK…"), 0.1f)
             val msg = guestAppInstaller.installLocalApk(
                 displayName = displayName,
                 inputStreamProvider = inputStreamProvider,
@@ -1091,23 +1093,23 @@ class ConcordeVmRepository(
             }
             _guestAppState.value = GuestAppInstallState.Done("$displayName: $msg")
         } catch (ce: CancellationException) {
-            _guestAppState.value = GuestAppInstallState.Error("APK install cancelled")
+            _guestAppState.value = GuestAppInstallState.Error(loc("APK install cancelled", "APK 安装已取消"))
             throw ce
         } catch (e: Exception) {
-            _guestAppState.value = GuestAppInstallState.Error(e.message ?: "APK install failed")
+            _guestAppState.value = GuestAppInstallState.Error(e.message ?: loc("APK install failed", "APK 安装失败"))
         }
     }
 
     suspend fun applyOxygenOsGuestPreset(targetVmId: String? = null) = withContext(Dispatchers.IO) {
         val vm = resolveTargetVm(targetVmId)
-            ?: throw IllegalStateException("No VM instance available")
+            ?: throw IllegalStateException(loc("No VM instance available", "没有可用的虚拟机实例"))
         if (!activeWayondroidVms.contains(vm.id)) {
             val msg = "Boot ${vm.name} first before applying OxygenOS guest tweaks."
             _guestAppState.value = GuestAppInstallState.Error(msg)
             return@withContext
         }
         try {
-            _guestAppState.value = GuestAppInstallState.Working("OxygenOS Feel", "Applying settings…", 0.3f)
+            _guestAppState.value = GuestAppInstallState.Working("OxygenOS Feel", loc("Applying settings…", "正在应用设置…"), 0.3f)
             val msg = guestAppInstaller.applyOxygenOsFeelPreset(
                 vmId = vm.id,
                 wayondroidClient = wayondroidClient,
@@ -1119,7 +1121,7 @@ class ConcordeVmRepository(
             _guestAppState.value = GuestAppInstallState.Error("Cancelled")
             throw ce
         } catch (e: Exception) {
-            _guestAppState.value = GuestAppInstallState.Error(e.message ?: "Failed to apply guest preset")
+            _guestAppState.value = GuestAppInstallState.Error(e.message ?: loc("Failed to apply guest preset", "应用客户机预设失败"))
         }
     }
 
@@ -1206,7 +1208,7 @@ class ConcordeVmRepository(
         } catch (oom: OutOfMemoryError) {
             throw oom
         } catch (e: Exception) {
-            _otaState.value = OtaDownloadState.Error(e.message ?: "Failed to check OTA manifest")
+            _otaState.value = OtaDownloadState.Error(e.message ?: loc("Failed to check OTA manifest", "检查 OTA 清单失败"))
         }
     }
 
@@ -1235,7 +1237,7 @@ class ConcordeVmRepository(
                     alertId = alertId,
                     category = FluidAlertCategory.OTA_DOWNLOAD,
                     title = "ConcordeOS ${release.version}",
-                    subtitle = "Starting download…",
+                    subtitle = loc("Starting download…", "正在开始下载…"),
                     accentHex = "#EB0028",
                     progress = 0f,
                     active = true,
@@ -1258,7 +1260,7 @@ class ConcordeVmRepository(
                             alertId = alertId,
                             category = FluidAlertCategory.OTA_DOWNLOAD,
                             title = "ConcordeOS ${release.version}",
-                            subtitle = if (resumedFrom > 0L) "Resuming OTA download…" else "Downloading ROM package…",
+                            subtitle = if (resumedFrom > 0L) loc("Resuming OTA download…", "正在继续 OTA 下载…") else loc("Downloading ROM package…", "正在下载 ROM 包…"),
                             accentHex = "#EB0028",
                             progress = frac,
                             active = true,
@@ -1270,7 +1272,7 @@ class ConcordeVmRepository(
             currentCoroutineContext().ensureActive()
             _otaState.value = OtaDownloadState.VerifyingAndExtracting(
                 version = release.version,
-                stage = "Verifying SHA-256 & extracting rootfs",
+                stage = loc("Verifying SHA-256 & extracting rootfs", "正在校验 SHA-256 并解压 rootfs"),
                 progress = 0.2f,
             )
             archiveExtractor.extract(
@@ -1280,7 +1282,7 @@ class ConcordeVmRepository(
                     val approx = (0.2f + (entries.coerceAtMost(400) / 500f)).coerceIn(0.2f, 0.98f)
                     _otaState.value = OtaDownloadState.VerifyingAndExtracting(
                         version = release.version,
-                        stage = "Extracting rootfs ($entries entries)",
+                        stage = loc("Extracting rootfs ($entries entries)", "正在解压 rootfs（$entries 个条目）"),
                         progress = approx,
                     )
                 },
@@ -1300,18 +1302,18 @@ class ConcordeVmRepository(
         } catch (ce: CancellationException) {
             fluidCloud.dismiss(alertId)
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
-            _otaState.value = OtaDownloadState.Error("OTA download cancelled", retryRelease = release)
+            _otaState.value = OtaDownloadState.Error(loc("OTA download cancelled", "OTA 下载已取消"), retryRelease = release)
             throw ce
         } catch (oom: OutOfMemoryError) {
             fluidCloud.dismiss(alertId)
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
-            _otaState.value = OtaDownloadState.Error("Out of memory during OTA install", retryRelease = release)
+            _otaState.value = OtaDownloadState.Error(loc("Out of memory during OTA install", "OTA 安装时内存不足"), retryRelease = release)
             throw oom
         } catch (e: Exception) {
             fluidCloud.dismiss(alertId)
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
             _otaState.value = OtaDownloadState.Error(
-                reason = e.message ?: "OTA install failed",
+                reason = e.message ?: loc("OTA install failed", "OTA 安装失败"),
                 retryRelease = release,
             )
         } finally {
@@ -1338,7 +1340,7 @@ class ConcordeVmRepository(
         try {
             _otaState.value = OtaDownloadState.VerifyingAndExtracting(
                 version = versionTag,
-                stage = "Staging local ROM archive",
+                stage = loc("Staging local ROM archive", "正在暂存本地 ROM 归档"),
                 progress = 0.1f,
             )
             inputStreamProvider().use { input ->
@@ -1357,7 +1359,7 @@ class ConcordeVmRepository(
             currentCoroutineContext().ensureActive()
             _otaState.value = OtaDownloadState.VerifyingAndExtracting(
                 version = versionTag,
-                stage = "Extracting verified rootfs",
+                stage = loc("Extracting verified rootfs", "正在解压已验证的 rootfs"),
                 progress = 0.45f,
             )
             archiveExtractor.extract(tempArchive, tempExtractDir)
@@ -1373,17 +1375,17 @@ class ConcordeVmRepository(
         } catch (ce: CancellationException) {
             tempArchive.delete()
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
-            _otaState.value = OtaDownloadState.Error("Local sideload cancelled")
+            _otaState.value = OtaDownloadState.Error(loc("Local sideload cancelled", "本地导入已取消"))
             throw ce
         } catch (oom: OutOfMemoryError) {
             tempArchive.delete()
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
-            _otaState.value = OtaDownloadState.Error("Out of memory during local sideload")
+            _otaState.value = OtaDownloadState.Error(loc("Out of memory during local sideload", "本地导入时内存不足"))
             throw oom
         } catch (e: Exception) {
             tempArchive.delete()
             if (tempExtractDir.exists()) tempExtractDir.deleteRecursively()
-            _otaState.value = OtaDownloadState.Error(e.message ?: "Local sideload failed")
+            _otaState.value = OtaDownloadState.Error(e.message ?: loc("Local sideload failed", "本地导入失败"))
         } finally {
             activeOtaJob = null
         }
@@ -1455,7 +1457,7 @@ class ConcordeVmRepository(
                 FluidCloudEvent(
                     alertId = transfer.transferId,
                     category = FluidAlertCategory.FILE_DROP,
-                    title = "File Dropped",
+                    title = loc("File Dropped", "文件已投放"),
                     subtitle = "$safeName ($totalBytes B) -> Guest Share",
                     accentHex = "#00C853",
                     progress = 1f,
@@ -1731,7 +1733,7 @@ class ConcordeVmRepository(
                             val nativeState = extractNativeState(raw)
                             when (nativeState) {
                                 "CRASHED", "ERROR" -> {
-                                    handleNativeExit(vm, STATE_ERROR, "Guest container crashed ($nativeState)")
+                                    handleNativeExit(vm, STATE_ERROR, loc("Guest container crashed ($nativeState)", "客户机容器崩溃（$nativeState）"))
                                     continue
                                 }
                                 "STOPPED", "UNINITIALIZED" -> {

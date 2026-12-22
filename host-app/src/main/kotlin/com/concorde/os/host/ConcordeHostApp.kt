@@ -1,6 +1,7 @@
 package com.concorde.os.host
 
 import android.app.Application
+import android.content.Context
 import com.concorde.os.host.data.EncryptedSnapshotEngine
 import com.concorde.os.host.data.IdentitySpooferManager
 import com.concorde.os.host.data.OtaRomDownloader
@@ -38,8 +39,13 @@ class ConcordeHostApp : Application() {
     lateinit var container: ConcordeAppContainer
         private set
 
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(base))
+    }
+
     override fun onCreate() {
         super.onCreate()
+        AppLanguageStore.init(this)
         container = ConcordeAppContainer(this)
     }
 }

@@ -1,6 +1,7 @@
 package com.concorde.os.host
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Build
@@ -23,6 +24,10 @@ import com.concorde.os.host.ui.ConcordeHostViewModel
 import com.concorde.os.host.ui.HostRootScreen
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguageStore.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge(

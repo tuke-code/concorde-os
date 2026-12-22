@@ -1,5 +1,7 @@
 package com.concorde.os.host.ui
 
+import com.concorde.os.host.loc
+
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -114,7 +116,7 @@ fun RomHubScreen(
                 displayName = fileName,
                 inputStreamProvider = {
                     context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("Unable to open selected ROM file")
+                        ?: throw IOException(loc("Unable to open selected ROM file", "无法打开所选 ROM 文件"))
                 },
                 autoPairWaydroidVendor = autoPairVendor,
             )
@@ -130,7 +132,7 @@ fun RomHubScreen(
                 displayName = fileName,
                 inputStreamProvider = {
                     context.contentResolver.openInputStream(uri)
-                        ?: throw IOException("Unable to open selected APK file")
+                        ?: throw IOException(loc("Unable to open selected APK file", "无法打开所选 APK 文件"))
                 },
             )
         }
@@ -161,14 +163,14 @@ fun RomHubScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     RedOneText(
-                        text = "ROM & Guest Hub",
+                        text = loc("ROM & Guest Hub", "ROM 与客户机中心"),
                         style = OxygenTheme.typography.headlineLarge,
                         baseColor = OxygenTheme.colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Android 13–16 Containers · Vulkan GPU · Real 3rd-Party Launchers",
+                        text = loc("Android 13–16 Containers · Vulkan GPU · Real 3rd-Party Launchers", "Android 13–16 容器 · Vulkan GPU · 真正的第三方启动器"),
                         style = OxygenTheme.typography.labelMedium,
                         color = OxygenTheme.colors.textSecondary,
                         maxLines = 2,
@@ -179,7 +181,7 @@ fun RomHubScreen(
 
             // 1. One-Tap Official Android 13 (Waydroid LineageOS 20)
             item {
-                OxygenGroupedCard(sectionTitle = "One-Tap Android 13 (Recommended)") {
+                OxygenGroupedCard(sectionTitle = loc("One-Tap Android 13 (Recommended)", "一键 Android 13（推荐）")) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -211,7 +213,7 @@ fun RomHubScreen(
                                     color = OxygenTheme.colors.textPrimary,
                                 )
                                 Text(
-                                    text = "Full rootless Android 13 via tawcroot + binderd + Wayland compositor.",
+                                    text = loc("Full rootless Android 13 via tawcroot + binderd + Wayland compositor.", "通过 tawcroot + binderd + Wayland 合成器提供完整的无 root Android 13。"),
                                     style = OxygenTheme.typography.bodySmall,
                                     color = OxygenTheme.colors.textSecondary,
                                 )
@@ -223,15 +225,15 @@ fun RomHubScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             HubBadge(
-                                text = if (enginePackaged) "Engine Ready" else "Engine Missing",
+                                text = if (enginePackaged) loc("Engine Ready", "引擎就绪") else loc("Engine Missing", "引擎缺失"),
                                 accent = if (enginePackaged) semanticEmerald else semanticRed,
                                 icon = Icons.Rounded.Verified,
                             )
                             HubBadge(
                                 text = when {
                                     gpuPackaged && gpuHostSupported -> "Vulkan GPU (gfxstream)"
-                                    isApi28 -> "Android 9 Compat + ANGLE"
-                                    else -> "Software ANGLE"
+                                    isApi28 -> loc("Android 9 Compat + ANGLE", "Android 9 兼容 + ANGLE")
+                                    else -> loc("Software ANGLE", "软件 ANGLE")
                                 },
                                 accent = if (gpuPackaged && gpuHostSupported) semanticEmerald else semanticBlue,
                                 icon = Icons.Rounded.Memory,
@@ -296,7 +298,7 @@ fun RomHubScreen(
                                             horizontalArrangement = Arrangement.spacedBy(4.dp),
                                         ) {
                                             Icon(Icons.Rounded.Close, null, tint = OxygenTheme.colors.textPrimary, modifier = Modifier.size(14.dp))
-                                            Text("Cancel", style = OxygenTheme.typography.labelSmall, color = OxygenTheme.colors.textPrimary)
+                                            Text(loc("Cancel", "取消"), style = OxygenTheme.typography.labelSmall, color = OxygenTheme.colors.textPrimary)
                                         }
                                     }
                                 }
@@ -309,7 +311,7 @@ fun RomHubScreen(
                                 ) {
                                     Icon(Icons.Rounded.CheckCircle, null, tint = semanticEmerald, modifier = Modifier.size(18.dp))
                                     Text(
-                                        text = "${st.version} installed — boot it from Control Deck.",
+                                        text = loc("${st.version} installed — boot it from Control Deck.", "${st.version} 已安装 — 请从控制台启动。"),
                                         style = OxygenTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                                         color = semanticEmerald,
                                     )
@@ -351,7 +353,7 @@ fun RomHubScreen(
                             ) {
                                 Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(17.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Vanilla", style = OxygenTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(loc("Vanilla", "原版"), style = OxygenTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Button(
                                 onClick = { viewModel.installWaydroidVariant(WaydroidImageVariant.LINEAGE20_GAPPS) },
@@ -376,7 +378,7 @@ fun RomHubScreen(
 
             // 2. Universal ROM / GSI / ZIP / payload.bin Importer (Android 13–16 Experimental)
             item {
-                OxygenGroupedCard(sectionTitle = "Universal ROM / GSI Importer (Android 13–16)") {
+                OxygenGroupedCard(sectionTitle = loc("Universal ROM / GSI Importer (Android 13–16)", "通用 ROM / GSI 导入器（Android 13–16）")) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -384,12 +386,12 @@ fun RomHubScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Import any ARM64 Android ROM or Treble GSI directly from storage: .zip (including A/B OTA payload.bin), .vrom, raw or sparse .img, .img.xz, .img.gz, .img.zst, or .tar.zst.",
+                            text = loc("Import any ARM64 Android ROM or Treble GSI directly from storage: .zip (including A/B OTA payload.bin), .vrom, raw or sparse .img, .img.xz, .img.gz, .img.zst, or .tar.zst.", "从存储中导入任意 ARM64 Android ROM 或 Treble GSI：.zip（含 A/B OTA payload.bin）、.vrom、原始或稀疏 .img、.img.xz、.img.gz、.img.zst、.tar.zst。"),
                             style = OxygenTheme.typography.bodySmall,
                             color = OxygenTheme.colors.textSecondary,
                         )
                         Text(
-                            text = "Experimental Android 14–16 GSI support: automatically unpacks multi-partition images (system/product/system_ext/odm) and packed .apex/.capex modules on boot.",
+                            text = loc("Experimental Android 14–16 GSI support: automatically unpacks multi-partition images (system/product/system_ext/odm) and packed .apex/.capex modules on boot.", "实验性 Android 14–16 GSI 支持：启动时自动解包多分区镜像（system/product/system_ext/odm）及打包的 .apex/.capex 模块。"),
                             style = OxygenTheme.typography.bodySmall,
                             color = semanticAmber,
                         )
@@ -397,8 +399,8 @@ fun RomHubScreen(
                         OxygenHairlineDivider()
 
                         OxygenSettingRow(
-                            title = "Auto-pair Waydroid MAINLINE vendor",
-                            subtitle = "Automatically adds Waydroid hwcomposer & audio vendor.img when importing standalone GSIs",
+                            title = loc("Auto-pair Waydroid MAINLINE vendor", "自动配对 Waydroid MAINLINE vendor"),
+                            subtitle = loc("Automatically adds Waydroid hwcomposer & audio vendor.img when importing standalone GSIs", "导入独立 GSI 时，自动添加 Waydroid hwcomposer 与音频 vendor.img"),
                             icon = Icons.Rounded.AutoAwesome,
                             iconBadgeColor = OxygenTheme.colors.trinityEmerald,
                             checked = autoPairVendor,
@@ -421,7 +423,7 @@ fun RomHubScreen(
                             Icon(Icons.Rounded.FolderOpen, null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Import Any .zip / .vrom / .img / .img.xz / payload.bin",
+                                text = loc("Import Any .zip / .vrom / .img / .img.xz / payload.bin", "导入任意 .zip / .vrom / .img / .img.xz / payload.bin"),
                                 style = OxygenTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -433,7 +435,7 @@ fun RomHubScreen(
 
             // 3. Real Third-Party Launchers & OxygenOS Guest Experience
             item {
-                OxygenGroupedCard(sectionTitle = "Guest Launchers & OxygenOS Feel") {
+                OxygenGroupedCard(sectionTitle = loc("Guest Launchers & OxygenOS Feel", "客户机启动器与 OxygenOS 体验")) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -441,7 +443,7 @@ fun RomHubScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         Text(
-                            text = "Install real open-source launchers, icon packs, and app stores directly into your running Android guest — no toy placeholder apps.",
+                            text = loc("Install real open-source launchers, icon packs, and app stores directly into your running Android guest — no toy placeholder apps.", "把真正的开源启动器、图标包和应用商店直接安装到正在运行的 Android 客户机中 — 没有占位玩具应用。"),
                             style = OxygenTheme.typography.bodySmall,
                             color = OxygenTheme.colors.textSecondary,
                         )
@@ -504,7 +506,7 @@ fun RomHubScreen(
                             ) {
                                 Icon(Icons.Rounded.AutoAwesome, null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("OxygenOS Preset", style = OxygenTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(loc("OxygenOS Preset", "OxygenOS 预设"), style = OxygenTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Button(
                                 onClick = {
@@ -522,7 +524,7 @@ fun RomHubScreen(
                             ) {
                                 Icon(Icons.Rounded.InstallMobile, null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Install .apk", style = OxygenTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(loc("Install .apk", "安装 .apk"), style = OxygenTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
 
@@ -618,7 +620,7 @@ private fun GuestCatalogRow(
                 .clickable(enabled = enabled, onClick = onInstall),
         ) {
             Text(
-                text = "Install",
+                text = loc("Install", "安装"),
                 style = OxygenTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = if (enabled) oxygenSemanticText(accent, OxygenTheme.colors.isDark) else OxygenTheme.colors.textTertiary,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),

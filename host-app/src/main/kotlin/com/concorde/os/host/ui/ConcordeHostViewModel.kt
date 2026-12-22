@@ -1,5 +1,7 @@
 package com.concorde.os.host.ui
 
+import com.concorde.os.host.loc
+
 import android.os.Build
 import android.view.MotionEvent
 import android.view.Surface
@@ -49,10 +51,10 @@ data class ToastBannerState(
 )
 
 enum class HostTab(val label: String) {
-    CONTROL_DECK("Control Deck"),
-    ROM_HUB("ROM Hub"),
-    VIEWPORT("Viewport"),
-    SETTINGS("Settings"),
+    CONTROL_DECK(loc("Control Deck", "控制台")),
+    ROM_HUB(loc("ROM Hub", "ROM 中心")),
+    VIEWPORT(loc("Viewport", "画面")),
+    SETTINGS(loc("Settings", "设置")),
 }
 
 data class HostUiState(
@@ -163,7 +165,7 @@ class ConcordeHostViewModel(
             } catch (ce: CancellationException) {
                 throw ce
             } catch (error: Exception) {
-                val msg = error.message ?: "Failed to initialize default VM"
+                val msg = error.message ?: loc("Failed to initialize default VM", "无法初始化默认虚拟机")
                 _uiState.update { it.copy(initError = msg) }
                 showToast(msg, isError = true)
             }
@@ -302,8 +304,8 @@ class ConcordeHostViewModel(
         fpsCap: Int,
         preset: HardwareSpoofProfile,
     ) {
-        val cleanName = name.trim().ifEmpty { "ConcordeOS VM ${instances.value.size + 1}" }
-        launchAction(successMessage = "Created $cleanName") {
+        val cleanName = name.trim().ifEmpty { loc("ConcordeOS VM ${instances.value.size + 1}", "ConcordeOS 虚拟机 ${instances.value.size + 1}") }
+        launchAction(successMessage = loc("Created $cleanName", "已创建 $cleanName")) {
             val created = repository.createInstance(
                 name = cleanName,
                 trinityMode = trinityMode,
@@ -351,7 +353,7 @@ class ConcordeHostViewModel(
     }
 
     fun applySpoofProfile(vmId: String, profile: HardwareSpoofProfile) {
-        launchAction(successMessage = "Applied ${profile.profileName}") {
+        launchAction(successMessage = loc("Applied ${profile.profileName}", "已应用 ${profile.profileName}")) {
             repository.applySpoofProfile(vmId, profile)
         }
     }
@@ -363,30 +365,30 @@ class ConcordeHostViewModel(
             val result = repository.bootInstance(vmId)
             result.onSuccess {
                 showToast(
-                    if (isWayondroid) "Wayondroid Android 13 container booting…" else "ConcordeOS instance booting",
+                    if (isWayondroid) loc("Wayondroid Android 13 container booting…", "Wayondroid Android 13 容器正在启动…") else loc("ConcordeOS instance booting", "ConcordeOS 实例正在启动"),
                     isError = false,
                 )
                 if (openViewport) {
                     _uiState.update { it.copy(selectedVmId = vmId, activeTab = HostTab.VIEWPORT) }
                 }
             }.onFailure { err ->
-                showToast(err.message ?: "Failed to boot instance — install a ROM in ROM Hub first", isError = true)
+                showToast(err.message ?: loc("Failed to boot instance — install a ROM in ROM Hub first", "启动实例失败 — 请先在 ROM Hub 安装 ROM"), isError = true)
             }
         }
     }
 
     fun stopInstance(vmId: String, force: Boolean = false) {
         _uiState.update { it.copy(pendingStopVmId = null) }
-        launchAction(successMessage = if (force) "Instance force stopped" else "Instance stopped") {
+        launchAction(successMessage = if (force) loc("Instance force stopped", "实例已强制停止") else loc("Instance stopped", "实例已停止")) {
             repository.stopInstance(vmId, force = force)
         }
     }
 
     fun setRootEnabled(vmId: String, enabled: Boolean, stealthUnmount: Boolean) {
         val label = when {
-            !enabled -> "concorde-sud disabled"
-            stealthUnmount -> "Root enabled (Stealth Unmount active)"
-            else -> "concorde-sud root enabled"
+            !enabled -> loc("concorde-sud disabled", "concorde-sud 已禁用")
+            stealthUnmount -> loc("Root enabled (Stealth Unmount active)", "Root 已启用（隐蔽卸载生效）")
+            else -> loc("concorde-sud root enabled", "concorde-sud root 已启用")
         }
         launchAction(successMessage = label) {
             repository.setRootEnabled(vmId, enabled = enabled, stealthUnmount = stealthUnmount)
@@ -398,16 +400,16 @@ class ConcordeHostViewModel(
         packageName: String = "com.concorde.os.terminal",
         command: String = "su -c id",
     ) {
-        launchAction(successMessage = "Root prompt sent to Fluid Cloud") {
+        launchAction(successMessage = loc("Root prompt sent to Fluid Cloud", "Root 请求已发送至 Fluid Cloud")) {
             repository.triggerSimulatedRootPrompt(vmId, packageName = packageName, command = command)
         }
     }
 
     fun respondToRootPrompt(alertId: String, verdict: RootVerdict) {
         val label = when (verdict) {
-            RootVerdict.ALLOW_ONCE -> "Root granted once"
-            RootVerdict.ALLOW_ALWAYS -> "Root policy saved (Always Allow)"
-            RootVerdict.DENY -> "Root request denied"
+            RootVerdict.ALLOW_ONCE -> loc("Root granted once", "已授予一次 Root 权限")
+            RootVerdict.ALLOW_ALWAYS -> loc("Root policy saved (Always Allow)", "Root 策略已保存（始终允许）")
+            RootVerdict.DENY -> loc("Root request denied", "Root 请求被拒绝")
         }
         _uiState.update { it.copy(pendingRootAuthAlert = null, pendingRootAlwaysAllow = false) }
         launchAction(successMessage = label) {
@@ -421,21 +423,21 @@ class ConcordeHostViewModel(
         passphrase: String,
         onComplete: (Result<Unit>) -> Unit = {},
     ) {
-        val cleanLabel = label.trim().ifEmpty { "Snapshot ${formatShortTimestamp(System.currentTimeMillis())}" }
+        val cleanLabel = label.trim().ifEmpty { loc("Snapshot ${formatShortTimestamp(System.currentTimeMillis())}", "快照 ${formatShortTimestamp(System.currentTimeMillis())}") }
         val chars = if (passphrase.isNotEmpty()) passphrase.toCharArray() else null
         viewModelScope.launch {
             beginBusy()
             try {
                 repository.createSnapshot(vmId, cleanLabel, chars)
                 showToast(
-                    if (chars != null) "Encrypted snapshot '$cleanLabel' saved" else "Snapshot '$cleanLabel' saved",
+                    if (chars != null) loc("Encrypted snapshot '$cleanLabel' saved", "加密快照“$cleanLabel”已保存") else loc("Snapshot '$cleanLabel' saved", "快照“$cleanLabel”已保存"),
                     isError = false,
                 )
                 onComplete(Result.success(Unit))
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
-                showToast(e.message ?: "Snapshot failed", isError = true)
+                showToast(e.message ?: loc("Snapshot failed", "快照失败"), isError = true)
                 onComplete(Result.failure(e))
             } finally {
                 chars?.fill('\u0000')
@@ -447,8 +449,8 @@ class ConcordeHostViewModel(
     fun deleteSnapshot(snapshot: SnapshotEntity) {
         launchAction {
             repository.deleteSnapshot(snapshot.snapshotId)
-                .onSuccess { showToast("Deleted '${snapshot.label}'", isError = false) }
-                .onFailure { showToast(it.message ?: "Failed to delete snapshot", isError = true) }
+                .onSuccess { showToast(loc("Deleted '${snapshot.label}'", "已删除“${snapshot.label}”"), isError = false) }
+                .onFailure { showToast(it.message ?: loc("Failed to delete snapshot", "删除快照失败"), isError = true) }
         }
     }
 
@@ -460,12 +462,12 @@ class ConcordeHostViewModel(
             try {
                 repository.restoreSnapshot(snapshot.snapshotId, chars)
                 _uiState.update { it.copy(pendingRestoreSnapshot = null, restoreError = null, snapshotSheetVmId = null) }
-                showToast("Restored snapshot '${snapshot.label}'", isError = false)
+                showToast(loc("Restored snapshot '${snapshot.label}'", "已恢复快照“${snapshot.label}”"), isError = false)
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
                 // Keep dialog open so user can retry passphrase immediately!
-                _uiState.update { it.copy(restoreError = e.message ?: "Decryption or restore failed") }
+                _uiState.update { it.copy(restoreError = e.message ?: loc("Decryption or restore failed", "解密或恢复失败")) }
             } finally {
                 chars?.fill('\u0000')
                 endBusy()
@@ -485,7 +487,7 @@ class ConcordeHostViewModel(
             repository.startOtaDownloadAndInstall(release, targetVmId = targetVmId)
             when (val st = repository.otaState.value) {
                 is OtaDownloadState.Installed ->
-                    showToast("ConcordeOS ${st.version} installed", isError = false)
+                    showToast(loc("ConcordeOS ${st.version} installed", "ConcordeOS ${st.version} 已安装"), isError = false)
                 is OtaDownloadState.Error ->
                     showToast(st.reason, isError = true)
                 else -> Unit
@@ -495,7 +497,7 @@ class ConcordeHostViewModel(
 
     fun cancelActiveOta() {
         repository.cancelActiveOta()
-        showToast("OTA transfer cancelled", isError = false)
+        showToast(loc("OTA transfer cancelled", "OTA 传输已取消"), isError = false)
     }
 
     fun installWaydroidVariant(variant: WaydroidImageVariant) {
@@ -504,7 +506,7 @@ class ConcordeHostViewModel(
             repository.installWaydroidVariant(variant, targetVmId = targetVmId)
             when (val st = repository.waydroidState.value) {
                 is WaydroidInstallState.Ready ->
-                    showToast("${st.version} ready — boot from Control Deck", isError = false)
+                    showToast(loc("${st.version} ready — boot from Control Deck", "${st.version} 已就绪 — 请从控制台启动"), isError = false)
                 is WaydroidInstallState.Error ->
                     showToast(st.reason, isError = true)
                 else -> Unit
@@ -531,7 +533,7 @@ class ConcordeHostViewModel(
             )
             when (val st = repository.waydroidState.value) {
                 is WaydroidInstallState.Ready ->
-                    showToast("Imported ${st.version} — boot from Control Deck", isError = false)
+                    showToast(loc("Imported ${st.version} — boot from Control Deck", "已导入 ${st.version} — 请从控制台启动"), isError = false)
                 is WaydroidInstallState.Error ->
                     showToast(st.reason, isError = true)
                 else -> Unit
@@ -577,7 +579,7 @@ class ConcordeHostViewModel(
 
     fun cancelActiveWaydroidInstall() {
         repository.cancelActiveWaydroidInstall()
-        showToast("ROM installation cancelled", isError = false)
+        showToast(loc("ROM installation cancelled", "ROM 安装已取消"), isError = false)
     }
 
     suspend fun fetchWayondroidDiagnostics(vmId: String): String =
@@ -589,10 +591,10 @@ class ConcordeHostViewModel(
 
     fun syncClipboardToGuest(vmId: String, text: String) {
         if (text.isBlank()) {
-            showToast("Host clipboard is empty", isError = true)
+            showToast(loc("Host clipboard is empty", "主机剪贴板为空"), isError = true)
             return
         }
-        launchAction(successMessage = "Clipboard synced to guest VM") {
+        launchAction(successMessage = loc("Clipboard synced to guest VM", "剪贴板已同步到客户机")) {
             repository.syncClipboardToGuest(vmId, text)
         }
     }
@@ -600,8 +602,8 @@ class ConcordeHostViewModel(
     fun dropFileToGuestShareStream(vmId: String, fileName: String, inputStreamProvider: () -> InputStream) {
         launchAction {
             repository.dropFileToGuestShareStream(vmId, fileName, inputStreamProvider)
-                .onSuccess { showToast("Sent ${it.fileName} to /sdcard/ConcordeShare", isError = false) }
-                .onFailure { showToast(it.message ?: "File drop failed", isError = true) }
+                .onSuccess { showToast(loc("Sent ${it.fileName} to /sdcard/ConcordeShare", "已将 ${it.fileName} 发送到 /sdcard/ConcordeShare"), isError = false) }
+                .onFailure { showToast(it.message ?: loc("File drop failed", "文件投放失败"), isError = true) }
         }
     }
 
@@ -699,7 +701,7 @@ class ConcordeHostViewModel(
             } catch (ce: CancellationException) {
                 throw ce
             } catch (error: Exception) {
-                showToast(error.message ?: "Operation failed", isError = true)
+                showToast(error.message ?: loc("Operation failed", "操作失败"), isError = true)
             } finally {
                 endBusy()
             }

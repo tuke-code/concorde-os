@@ -1,5 +1,7 @@
 package com.concorde.os.host.service
 
+import com.concorde.os.host.loc
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -50,7 +52,7 @@ class ConcordeVmService : Service() {
 
         val action = intent.action ?: ACTION_START
         val vmId = intent.getStringExtra(EXTRA_VM_ID).orEmpty()
-        val vmName = intent.getStringExtra(EXTRA_VM_NAME).orEmpty().ifBlank { "ConcordeOS VM" }
+        val vmName = intent.getStringExtra(EXTRA_VM_NAME).orEmpty().ifBlank { loc("ConcordeOS VM", "ConcordeOS 虚拟机") }
         val trinityMode = intent.getStringExtra(EXTRA_TRINITY_MODE).orEmpty().ifBlank { "PERFORMANCE" }
         val startGen = intent.getLongExtra(EXTRA_START_GEN, 0L)
 
@@ -96,7 +98,7 @@ class ConcordeVmService : Service() {
                         try {
                             app?.container?.vmRepository?.createSnapshot(
                                 vmId = vmId,
-                                label = "Quick Snapshot $stamp",
+                                label = loc("Quick Snapshot $stamp", "快速快照 $stamp"),
                                 passphrase = null,
                             )
                         } catch (ce: CancellationException) {
@@ -104,8 +106,8 @@ class ConcordeVmService : Service() {
                         } catch (t: Throwable) {
                             Log.e(TAG, "Quick snapshot failed for VM $vmId", t)
                             postStatusNotification(
-                                title = "$vmName · Snapshot Failed",
-                                text = t.message ?: "Unable to create snapshot",
+                                title = loc("$vmName · Snapshot Failed", "$vmName · 快照失败"),
+                                text = t.message ?: loc("Unable to create snapshot", "无法创建快照"),
                             )
                         }
                     }
@@ -225,8 +227,8 @@ class ConcordeVmService : Service() {
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("$vmName · Running")
-            .setContentText("Trinity Engine: $trinityMode")
+            .setContentTitle(loc("$vmName · Running", "$vmName · 运行中"))
+            .setContentText(loc("Trinity Engine: $trinityMode", "Trinity 引擎：$trinityMode"))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)

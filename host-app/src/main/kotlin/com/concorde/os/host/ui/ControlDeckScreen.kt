@@ -1,5 +1,7 @@
 package com.concorde.os.host.ui
 
+import com.concorde.os.host.loc
+
 import android.text.format.DateFormat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
@@ -207,7 +209,7 @@ fun ControlDeckScreen(
                             overflow = TextOverflow.Ellipsis,
                         )
                         RedOneText(
-                            text = "OxygenOS 16 • Hypervisor Deck",
+                            text = loc("OxygenOS 16 • Hypervisor Deck", "OxygenOS 16 • 虚拟化控制台"),
                             style = OxygenTheme.typography.labelMedium,
                             baseColor = OxygenTheme.colors.textSecondary,
                             maxLines = 1,
@@ -223,13 +225,13 @@ fun ControlDeckScreen(
                     ) {
                         HeaderIconChip(
                             icon = Icons.Rounded.FontDownload,
-                            contentDescription = "Toggle Flux Serif Clock",
+                            contentDescription = loc("Toggle Flux Serif Clock", "切换 Flux 衬线时钟"),
                             active = uiState.fluxClockFont == FluxClockFontStyle.FLUX_SERIF,
                             onClick = viewModel::toggleFluxClockFont,
                         )
                         HeaderIconChip(
                             icon = if (uiState.darkTheme) Icons.Rounded.LightMode else Icons.Rounded.DarkMode,
-                            contentDescription = "Toggle OLED Dark / Ceramic Light",
+                            contentDescription = loc("Toggle OLED Dark / Ceramic Light", "切换 OLED 纯黑 / 陶瓷浅色"),
                             active = !uiState.darkTheme,
                             onClick = viewModel::toggleDarkTheme,
                         )
@@ -249,7 +251,7 @@ fun ControlDeckScreen(
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
                                     imageVector = Icons.Rounded.Add,
-                                    contentDescription = "New VM Instance",
+                                    contentDescription = loc("New VM Instance", "新建虚拟机"),
                                     tint = Color.White,
                                     modifier = Modifier.size(22.dp),
                                 )
@@ -306,9 +308,9 @@ fun ControlDeckScreen(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = if (uiState.fluxClockFont == FluxClockFontStyle.FLUX_SERIF) {
-                                        "Flux Serif • Break Mach"
+                                        loc("Flux Serif • Break Mach", "Flux 衬线 • 突破音障")
                                     } else {
-                                        "One Sans • ARM64 Container Host"
+                                        loc("One Sans • ARM64 Container Host", "One Sans • ARM64 容器主机")
                                     },
                                     style = OxygenTheme.typography.bodySmall,
                                     color = OxygenTheme.colors.textSecondary,
@@ -324,7 +326,7 @@ fun ControlDeckScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
                                 StatusPillBadge(
-                                    text = "$runningCount / ${instances.size} Live",
+                                    text = loc("$runningCount / ${instances.size} Live", "$runningCount / ${instances.size} 运行中"),
                                     accent = if (runningCount > 0) {
                                         semanticEmerald
                                     } else {
@@ -333,7 +335,7 @@ fun ControlDeckScreen(
                                     icon = Icons.Rounded.Bolt,
                                 )
                                 StatusPillBadge(
-                                    text = "${totalRamMb / 1024} GB Pool",
+                                    text = loc("${totalRamMb / 1024} GB Pool", "${totalRamMb / 1024} GB 内存池"),
                                     accent = semanticBlue,
                                     icon = Icons.Rounded.Memory,
                                 )
@@ -356,12 +358,12 @@ fun ControlDeckScreen(
                 ) {
                     val fpsTileInteraction = remember { MutableInteractionSource() }
                     OxygenBentoTile(
-                        label = "Trinity FPS",
+                        label = loc("Trinity FPS", "Trinity 帧率"),
                         value = "${primaryTelemetry?.fps ?: primaryVm?.fpsCap ?: 120} Hz",
                         subtitle = if (primaryTelemetry != null) {
-                            String.format(Locale.US, "%.1f ms frame", primaryTelemetry.frameTimeMs)
+                            String.format(Locale.US, loc("%.1f ms frame", "%.1f ms 帧"), primaryTelemetry.frameTimeMs)
                         } else {
-                            "Adaptive cap"
+                            loc("Adaptive cap", "自适应上限")
                         },
                         icon = Icons.Rounded.Speed,
                         accentColor = semanticEmerald,
@@ -376,12 +378,12 @@ fun ControlDeckScreen(
                     )
                     val rootTileInteraction = remember { MutableInteractionSource() }
                     OxygenBentoTile(
-                        label = "Root Engine",
-                        value = if (primaryVm?.rootEnabled == true) "concorde-sud" else "Isolated",
+                        label = loc("Root Engine", "Root 引擎"),
+                        value = if (primaryVm?.rootEnabled == true) "concorde-sud" else loc("Isolated", "已隔离"),
                         subtitle = if (primaryVm?.stealthUnmount == true) {
-                            "Stealth Unmount ON"
+                            loc("Stealth Unmount ON", "隐蔽卸载已开启")
                         } else {
-                            "Tap to test prompt"
+                            loc("Tap to test prompt", "点击测试授权弹窗")
                         },
                         icon = Icons.Rounded.Security,
                         accentColor = semanticRed,
@@ -409,7 +411,7 @@ fun ControlDeckScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Virtual Instances",
+                        text = loc("Virtual Instances", "虚拟实例"),
                         style = OxygenTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = OxygenTheme.colors.textPrimary,
                         maxLines = 1,
@@ -418,7 +420,7 @@ fun ControlDeckScreen(
                     )
                     val newLinkInteraction = remember { MutableInteractionSource() }
                     Text(
-                        text = "+ New Instance",
+                        text = loc("+ New Instance", "+ 新建实例"),
                         style = OxygenTheme.typography.labelLarge,
                         color = semanticRed,
                         modifier = Modifier
@@ -454,16 +456,16 @@ fun ControlDeckScreen(
                             )
                             Text(
                                 text = if (initErr != null) {
-                                    "Could Not Initialize Hypervisor"
+                                    loc("Could Not Initialize Hypervisor", "无法初始化虚拟化引擎")
                                 } else {
-                                    "Initializing ConcordeOS Container..."
+                                    loc("Initializing ConcordeOS Container...", "正在初始化 ConcordeOS 容器…")
                                 },
                                 style = OxygenTheme.typography.titleSmall,
                                 color = OxygenTheme.colors.textPrimary,
                                 textAlign = TextAlign.Center,
                             )
                             Text(
-                                text = initErr ?: "Tap + New Instance to provision another isolated ARM64 VM.",
+                                text = initErr ?: loc("Tap + New Instance to provision another isolated ARM64 VM.", "点击“+ 新建实例”创建一个隔离的 ARM64 虚拟机。"),
                                 style = OxygenTheme.typography.bodySmall,
                                 color = OxygenTheme.colors.textSecondary,
                                 textAlign = TextAlign.Center,
@@ -486,7 +488,7 @@ fun ControlDeckScreen(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Text(
-                                        text = "Retry Initialization",
+                                        text = loc("Retry Initialization", "重试初始化"),
                                         style = OxygenTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                                     )
                                 }
@@ -692,7 +694,7 @@ private fun VmInstanceCard(
                             color = OxygenTheme.colors.textTertiary,
                         )
                         Text(
-                            text = vm.state.uppercase(Locale.US),
+                            text = vmStateLabel(vm.state),
                             style = OxygenTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = textStateColor,
                             maxLines = 1,
@@ -706,7 +708,7 @@ private fun VmInstanceCard(
                 // Live rolling RedOne uptime counter
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = "UPTIME",
+                        text = loc("UPTIME", "运行时长"),
                         style = OxygenTheme.typography.labelSmall,
                         color = OxygenTheme.colors.textTertiary,
                     )
@@ -728,12 +730,12 @@ private fun VmInstanceCard(
                 val cpuText = if (telemetry != null) {
                     "CPU ${telemetry.cpuPercent.roundToInt()}%"
                 } else {
-                    vm.trinityMode.uppercase(Locale.US)
+                    trinityModeLabel(parseTrinityMode(vm.trinityMode))
                 }
                 val ramText = if (telemetry != null) {
-                    "${telemetry.usedRamMb / 1024}/${telemetry.allocatedRamMb / 1024} GB (+${telemetry.virtualRamMb / 1024}v)"
+                    loc("${telemetry.usedRamMb / 1024}/${telemetry.allocatedRamMb / 1024} GB (+${telemetry.virtualRamMb / 1024}v)", "${telemetry.usedRamMb / 1024}/${telemetry.allocatedRamMb / 1024} GB（+${telemetry.virtualRamMb / 1024} 虚拟）")
                 } else {
-                    "${vm.allocatedRamMb} MB RAM"
+                    loc("${vm.allocatedRamMb} MB RAM", "${vm.allocatedRamMb} MB 内存")
                 }
                 val fpsText = "${telemetry?.fps ?: vm.fpsCap} FPS"
 
@@ -757,14 +759,14 @@ private fun VmInstanceCard(
             ) {
                 if (vm.rootEnabled) {
                     StatusPillBadge(
-                        text = "Root • concorde-sud",
+                        text = loc("Root • concorde-sud", "Root 权限 • concorde-sud"),
                         accent = semanticRed,
                         icon = Icons.Rounded.Security,
                     )
                 }
                 if (vm.stealthUnmount) {
                     StatusPillBadge(
-                        text = "Stealth Unmount",
+                        text = loc("Stealth Unmount", "隐蔽卸载"),
                         accent = semanticAmber,
                         icon = Icons.Rounded.VisibilityOff,
                     )
@@ -817,9 +819,9 @@ private fun VmInstanceCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = when {
-                            running -> "Enter Viewport"
-                            transitioning -> "Booting..."
-                            else -> "Boot VM"
+                            running -> loc("Enter Viewport", "进入画面")
+                            transitioning -> loc("Booting...", "正在启动…")
+                            else -> loc("Boot VM", "启动虚拟机")
                         },
                         style = OxygenTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         maxLines = 1,
@@ -830,7 +832,7 @@ private fun VmInstanceCard(
                 if (running || transitioning) {
                     ActionIconButton(
                         icon = Icons.Rounded.Stop,
-                        contentDescription = "Stop VM",
+                        contentDescription = loc("Stop VM", "停止虚拟机"),
                         tint = semanticRed,
                         onClick = onStop,
                     )
@@ -838,14 +840,14 @@ private fun VmInstanceCard(
 
                 ActionIconButton(
                     icon = Icons.Rounded.History,
-                    contentDescription = "Snapshots",
+                    contentDescription = loc("Snapshots", "快照"),
                     tint = OxygenTheme.colors.textPrimary,
                     onClick = onSnapshot,
                 )
 
                 ActionIconButton(
                     icon = Icons.Rounded.Tune,
-                    contentDescription = "Configure",
+                    contentDescription = loc("Configure", "配置"),
                     tint = OxygenTheme.colors.textPrimary,
                     onClick = onConfigure,
                 )
@@ -978,7 +980,7 @@ private fun NewInstanceModalSheet(
     onCreate: (name: String, mode: TrinityMode, ramMb: Int, fpsCap: Int, preset: HardwareSpoofProfile) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    var name by remember { mutableStateOf("ConcordeOS VM $suggestedIndex") }
+    var name by remember { mutableStateOf(loc("ConcordeOS VM $suggestedIndex", "ConcordeOS 虚拟机 $suggestedIndex")) }
     var selectedMode by remember { mutableStateOf(TrinityMode.PERFORMANCE) }
     var ramMb by remember { mutableFloatStateOf(6144f) }
     var fpsCap by remember { mutableIntStateOf(120) }
@@ -1003,7 +1005,7 @@ private fun NewInstanceModalSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             RedOneText(
-                text = "New ConcordeOS 16 Instance",
+                text = loc("New ConcordeOS 16 Instance", "新建 ConcordeOS 16 实例"),
                 style = OxygenTheme.typography.headlineSmall,
                 baseColor = OxygenTheme.colors.textPrimary,
             )
@@ -1011,7 +1013,7 @@ private fun NewInstanceModalSheet(
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Instance Name") },
+                label = { Text(loc("Instance Name", "实例名称")) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -1020,7 +1022,7 @@ private fun NewInstanceModalSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Trinity Engine Profile",
+                    text = loc("Trinity Engine Profile", "Trinity 引擎配置"),
                     style = OxygenTheme.typography.labelMedium,
                     color = OxygenTheme.colors.textSecondary,
                 )
@@ -1030,8 +1032,7 @@ private fun NewInstanceModalSheet(
                 ) {
                     TrinityMode.entries.forEach { mode ->
                         SelectablePill(
-                            label = mode.name.lowercase(Locale.US)
-                                .replaceFirstChar { it.uppercaseChar() },
+                            label = trinityModeLabel(mode),
                             selected = mode == selectedMode,
                             accent = OxygenTheme.colors.trinityEmerald,
                             onClick = { selectedMode = mode },
@@ -1048,7 +1049,7 @@ private fun NewInstanceModalSheet(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "Allocated RAM",
+                        text = loc("Allocated RAM", "分配的内存"),
                         style = OxygenTheme.typography.labelMedium,
                         color = OxygenTheme.colors.textSecondary,
                     )
@@ -1073,7 +1074,7 @@ private fun NewInstanceModalSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Refresh Rate Cap",
+                    text = loc("Refresh Rate Cap", "刷新率上限"),
                     style = OxygenTheme.typography.labelMedium,
                     color = OxygenTheme.colors.textSecondary,
                 )
@@ -1095,7 +1096,7 @@ private fun NewInstanceModalSheet(
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Hardware Identity Preset",
+                    text = loc("Hardware Identity Preset", "硬件身份预设"),
                     style = OxygenTheme.typography.labelMedium,
                     color = OxygenTheme.colors.textSecondary,
                 )
@@ -1133,7 +1134,7 @@ private fun NewInstanceModalSheet(
                 ),
             ) {
                 Text(
-                    text = "Provision Instance",
+                    text = loc("Provision Instance", "创建实例"),
                     style = OxygenTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                 )
             }
@@ -1184,14 +1185,14 @@ private fun SnapshotManagerSheet(
             item {
                 Column {
                     Text(
-                        text = "Snapshots • ${vm.name}",
+                        text = loc("Snapshots • ${vm.name}", "快照 • ${vm.name}"),
                         style = OxygenTheme.typography.headlineSmall,
                         color = OxygenTheme.colors.textPrimary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = "Optional Argon2id + AES-256-GCM encrypted backup vault",
+                        text = loc("Optional Argon2id + AES-256-GCM encrypted backup vault", "可选：Argon2id + AES-256-GCM 加密备份"),
                         style = OxygenTheme.typography.bodySmall,
                         color = OxygenTheme.colors.textSecondary,
                     )
@@ -1202,8 +1203,8 @@ private fun SnapshotManagerSheet(
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
-                    label = { Text("Snapshot Label") },
-                    placeholder = { Text("e.g. Clean OxygenOS 16 Base") },
+                    label = { Text(loc("Snapshot Label", "快照标签")) },
+                    placeholder = { Text(loc("e.g. Clean OxygenOS 16 Base", "例如：干净的 OxygenOS 16 基础镜像")) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(16.dp),
@@ -1218,8 +1219,8 @@ private fun SnapshotManagerSheet(
                         passphrase = it
                         passphraseError = null
                     },
-                    label = { Text("Argon2id Passphrase (Optional)") },
-                    placeholder = { Text("Leave blank for unencrypted archive") },
+                    label = { Text(loc("Argon2id Passphrase (Optional)", "Argon2id 密码（可选）")) },
+                    placeholder = { Text(loc("Leave blank for unencrypted archive", "留空则创建未加密归档")) },
                     singleLine = true,
                     visualTransformation = if (showPassphrase) {
                         VisualTransformation.None
@@ -1237,7 +1238,7 @@ private fun SnapshotManagerSheet(
                         IconButton(onClick = { showPassphrase = !showPassphrase }) {
                             Icon(
                                 imageVector = if (showPassphrase) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = if (showPassphrase) "Hide passphrase" else "Show passphrase",
+                                contentDescription = if (showPassphrase) loc("Hide passphrase", "隐藏密码") else loc("Show passphrase", "显示密码"),
                                 tint = OxygenTheme.colors.textSecondary,
                             )
                         }
@@ -1261,7 +1262,7 @@ private fun SnapshotManagerSheet(
                                 confirmPassphrase = it
                                 passphraseError = null
                             },
-                            label = { Text("Confirm Passphrase") },
+                            label = { Text(loc("Confirm Passphrase", "确认密码")) },
                             singleLine = true,
                             isError = passwordsMismatch,
                             visualTransformation = if (showPassphrase) {
@@ -1275,7 +1276,7 @@ private fun SnapshotManagerSheet(
                         )
                         if (passwordsMismatch) {
                             Text(
-                                text = "Passphrases do not match",
+                                text = loc("Passphrases do not match", "两次输入的密码不一致"),
                                 style = OxygenTheme.typography.labelSmall,
                                 color = semanticRed,
                                 modifier = Modifier.padding(start = 6.dp),
@@ -1300,7 +1301,7 @@ private fun SnapshotManagerSheet(
                 Button(
                     onClick = {
                         if (passwordsMismatch) {
-                            passphraseError = "Confirm passphrase must match before saving"
+                            passphraseError = loc("Confirm passphrase must match before saving", "保存前请确认两次输入的密码一致")
                             return@Button
                         }
                         viewModel.createSnapshot(vm.id, label, passphrase) { result ->
@@ -1330,7 +1331,7 @@ private fun SnapshotManagerSheet(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = if (passphrase.isNotEmpty()) "Create Encrypted Snapshot" else "Create Snapshot",
+                        text = if (passphrase.isNotEmpty()) loc("Create Encrypted Snapshot", "创建加密快照") else loc("Create Snapshot", "创建快照"),
                         style = OxygenTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                     )
                 }
@@ -1340,7 +1341,7 @@ private fun SnapshotManagerSheet(
 
             item {
                 Text(
-                    text = "Saved Snapshots (${snapshots.size})",
+                    text = loc("Saved Snapshots (${snapshots.size})", "已保存的快照（${snapshots.size}）"),
                     style = OxygenTheme.typography.labelMedium,
                     color = OxygenTheme.colors.textSecondary,
                 )
@@ -1355,7 +1356,7 @@ private fun SnapshotManagerSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "No snapshots saved for this instance yet.",
+                            text = loc("No snapshots saved for this instance yet.", "此实例还没有保存过快照。"),
                             style = OxygenTheme.typography.bodySmall,
                             color = OxygenTheme.colors.textTertiary,
                         )
@@ -1412,7 +1413,7 @@ private fun SnapshotManagerSheet(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.DeleteOutline,
-                                    contentDescription = if (armedDelete) "Confirm delete snapshot" else "Delete snapshot",
+                                    contentDescription = if (armedDelete) loc("Confirm delete snapshot", "确认删除快照") else loc("Delete snapshot", "删除快照"),
                                     tint = if (armedDelete) semanticRed else OxygenTheme.colors.textTertiary,
                                     modifier = Modifier.size(20.dp),
                                 )
@@ -1445,7 +1446,7 @@ private fun SnapshotManagerSheet(
                                         modifier = Modifier.size(15.dp),
                                     )
                                     Text(
-                                        text = "Restore",
+                                        text = loc("Restore", "恢复"),
                                         style = OxygenTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                         color = semanticRed,
                                         maxLines = 1,
@@ -1495,7 +1496,7 @@ private fun RestoreSnapshotRefractiveDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = if (snapshot.encrypted) "Unlock Encrypted Snapshot" else "Confirm Snapshot Restore",
+                    text = if (snapshot.encrypted) loc("Unlock Encrypted Snapshot", "解锁加密快照") else loc("Confirm Snapshot Restore", "确认恢复快照"),
                     style = OxygenTheme.typography.headlineSmall,
                     color = OxygenTheme.colors.textPrimary,
                     textAlign = TextAlign.Center,
@@ -1513,7 +1514,7 @@ private fun RestoreSnapshotRefractiveDialog(
                     OutlinedTextField(
                         value = passphrase,
                         onValueChange = { passphrase = it },
-                        label = { Text("Argon2id Passphrase") },
+                        label = { Text(loc("Argon2id Passphrase", "Argon2id 密码")) },
                         singleLine = true,
                         isError = !errorMessage.isNullOrBlank(),
                         visualTransformation = if (showPassphrase) {
@@ -1525,7 +1526,7 @@ private fun RestoreSnapshotRefractiveDialog(
                             IconButton(onClick = { showPassphrase = !showPassphrase }) {
                                 Icon(
                                     imageVector = if (showPassphrase) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = if (showPassphrase) "Hide passphrase" else "Show passphrase",
+                                    contentDescription = if (showPassphrase) loc("Hide passphrase", "隐藏密码") else loc("Show passphrase", "显示密码"),
                                     tint = OxygenTheme.colors.textSecondary,
                                 )
                             }
@@ -1558,9 +1559,9 @@ private fun RestoreSnapshotRefractiveDialog(
                 RefractiveRingUnlock(
                     onUnlocked = { onConfirmRestore(passphrase) },
                     label = if (readyToUnlock) {
-                        "Hold to Decrypt & Restore"
+                        loc("Hold to Decrypt & Restore", "长按以解密并恢复")
                     } else {
-                        "Enter Passphrase Above"
+                        loc("Enter Passphrase Above", "请先在上方输入密码")
                     },
                     enabled = readyToUnlock,
                     holdDurationMs = 820,
@@ -1574,7 +1575,7 @@ private fun RestoreSnapshotRefractiveDialog(
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(
-                        text = "Cancel",
+                        text = loc("Cancel", "取消"),
                         style = OxygenTheme.typography.labelMedium,
                         color = OxygenTheme.colors.textSecondary,
                     )
@@ -1646,4 +1647,20 @@ private val clockFormat12 = ThreadLocal.withInitial {
 private fun formatNowClock(is24Hour: Boolean): String {
     val formatter = if (is24Hour) clockFormat24.get() else clockFormat12.get()
     return formatter?.format(Date()).orEmpty()
+}
+
+/** The scheduler profile's user-facing name. */
+internal fun trinityModeLabel(mode: TrinityMode): String = when (mode) {
+    TrinityMode.PERFORMANCE -> loc("Performance", "性能")
+    TrinityMode.BALANCED -> loc("Balanced", "均衡")
+    TrinityMode.BATTERY -> loc("Battery", "省电")
+}
+
+/** The VM's lifecycle state as shown on the instance card. */
+internal fun vmStateLabel(state: String): String = when (state.uppercase(Locale.US)) {
+    "STOPPED" -> loc("STOPPED", "已停止")
+    "RUNNING" -> loc("RUNNING", "运行中")
+    "BOOTING", "EXTRACTING", "INIT_NAMESPACE", "STARTING_SERVICES", "GRAPHICS_ATTACHED" -> loc("BOOTING", "启动中")
+    "ERROR" -> loc("ERROR", "错误")
+    else -> state.uppercase(Locale.US)
 }

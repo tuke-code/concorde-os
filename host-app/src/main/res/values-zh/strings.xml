@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">康科德OS 汉化版</string>
+    <string name="notification_channel_name">ConcordeOS 虚拟化服务</string>
+    <string name="notification_channel_description">显示正在运行的 ConcordeOS 客户机容器的实时状态与控制。</string>
+    <string name="notification_action_stop">停止虚拟机</string>
+    <string name="notification_action_snapshot">快速快照</string>
+</resources>
