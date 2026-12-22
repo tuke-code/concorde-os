@@ -500,17 +500,20 @@ bool host_needs_legacy_seccomp() {
     return sdk > 0 && sdk < 29;
 }
 
-// What Waydroid's host writes with no GPU device: software GLES (ANGLE on
-// lavapipe) over memfd-backed gralloc buffers. With the GPU, ANGLE runs
-// on gfxstream-vk and gralloc hands out host ColorBuffers. gralloc "vine"
-// (not "default") makes the hwcomposer pass buffers on by handle over
-// android_wlegl, so frames stay on the GPU. zygote must not preload the
-// driver, or its kumquat socket leaks into every fork and zygote's fd
-// check aborts.
+// What Waydroid's host writes with no GPU device: software GLES over
+// memfd-backed gralloc buffers, drawn by the image's own Mesa llvmpipe.
+// ANGLE (over lavapipe) renders every surface whose window has surface
+// insets sheared, which is most system dialogs: the permission prompt,
+// the uninstall confirmation. Mesa draws them correctly and still gives
+// GLES 3.2. With the GPU, ANGLE runs on gfxstream-vk and gralloc hands
+// out host ColorBuffers. gralloc "vine" (not "default") makes the
+// hwcomposer pass buffers on by handle over android_wlegl, so frames
+// stay on the GPU. zygote must not preload the driver, or its kumquat
+// socket leaks into every fork and zygote's fd check aborts.
 std::string waydroid_prop(int dpi, bool gpu) {
     const bool use_ashmem = host_needs_legacy_seccomp() && path_exists("/dev/ashmem");
     return std::string(gpu ? "ro.hardware.gralloc=vine\n" : "ro.hardware.gralloc=default\n") +
-           "ro.hardware.egl=angle\n" +
+           (gpu ? "ro.hardware.egl=angle\n" : "ro.hardware.egl=mesa\n") +
            (gpu ? "ro.hardware.vulkan=gfxstream\nro.vendor.vine.gpu=1\nro.zygote.disable_gl_preload=true\n" : "ro.hardware.vulkan=lvp\n") +
            (use_ashmem ? "sys.use_memfd=false\n" : "sys.use_memfd=true\n") +
            // Codec2 takes linear buffers from DMA-BUF heaps, which apps
