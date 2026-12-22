@@ -28,6 +28,13 @@
 #include <time.h>
 #include <unistd.h>
 
+/* Bionic's arm64 startup rejects a PT_TLS segment whose p_align is less than
+ * 64 ("TLS segment is underaligned") and aborts with SIGABRT. A thread-local
+ * marker with the required alignment forces the link-time alignment of the
+ * whole segment to 64; the target is built with -fno-emulated-tls so this is
+ * real native TLS. */
+__attribute__((used, aligned(64))) static _Thread_local char vine_lmkd_tls_align[64];
+
 enum {
     LMK_PROCPRIO = 1,
     LMK_PROCREMOVE = 2,

@@ -100,6 +100,10 @@ target_link_options(vine_wl PRIVATE -pie -static-libstdc++ -Wl,-z,max-page-size=
 
 # Copied into the guest as its lmkd: keeps the guest's cached apps in check
 add_executable(vine_lmkd rootless/vine_lmkd.c)
+# Bionic's arm64 startup aborts when the PT_TLS segment has p_align < 64;
+# vine_lmkd.c carries a 64-byte-aligned TLS marker that only counts as real
+# TLS when the compiler is not using emulated TLS.
+target_compile_options(vine_lmkd PRIVATE -fno-emulated-tls)
 target_link_options(vine_lmkd PRIVATE -static -Wl,-z,max-page-size=16384)
 
 # Rootless guest audio: Waydroid's audio HAL connects to it, AAudio plays and records
