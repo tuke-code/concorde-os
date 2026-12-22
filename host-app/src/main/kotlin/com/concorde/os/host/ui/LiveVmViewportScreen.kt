@@ -2,8 +2,10 @@ package com.concorde.os.host.ui
 
 import com.concorde.os.host.loc
 
+import android.app.Activity
 import android.content.ContentValues
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
@@ -94,12 +96,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.concorde.os.design.components.FluidCloudPill
 import com.concorde.os.design.glass.OxygenGlassSurface
@@ -142,6 +148,10 @@ fun LiveVmViewportScreen(
     var diagRefreshKey by remember { mutableIntStateOf(0) }
     var wayondroidFrameReady by remember(vm?.id) { mutableStateOf(false) }
     val isWayondroid = vm != null && wayondroidVmIds.contains(vm.id)
+
+    // The guest draws its own status and navigation bars. Hide the host's bars while the
+    // viewport is on screen, otherwise they cover the guest's bottom buttons.
+    ImmersiveSystemBars()
 
     LaunchedEffect(showDiagDialog, vm?.id, diagRefreshKey) {
         val target = vm
@@ -933,6 +943,26 @@ fun LiveVmViewportScreen(
             )
         }
     }
+}
+
+@Composable
+private fun ImmersiveSystemBars() {
+    val view = LocalView.current
+    DisposableEffect(Unit) {
+        val activity = view.context.findActivity()
+        val controller = activity?.window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable
